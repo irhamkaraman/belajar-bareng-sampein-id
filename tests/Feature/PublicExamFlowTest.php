@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AffiliateLink;
 use App\Models\Attempt;
 use App\Models\ExamSet;
 use App\Models\Grade;
@@ -7,6 +8,8 @@ use App\Models\Level;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Subject;
+use App\Services\AffiliateSelector;
+use Illuminate\Support\Facades\Cache;
 
 test('anonymous visitor can browse home, level, grade, exam set, start, submit, and view score', function (): void {
     $subject = Subject::factory()->create(['name' => 'Matematika', 'slug' => 'matematika']);
@@ -104,4 +107,25 @@ test('anonymous visitor can browse home, level, grade, exam set, start, submit, 
         ->assertRedirect(route('attempt.result', $attempt));
 
     expect($attempt->refresh()->score)->toBe(100.0);
+});
+
+test('home page and affiliate selector survive consecutive hits with database cache store', function (): void {
+    config()->set('cache.default', 'database');
+    Cache::setDefaultDriver('database');
+    Cache::flush();
+
+    $subject = Subject::factory()->create(['name' => 'Matematika', 'slug' => 'matematika']);
+    $level = Level::factory()->create(['name' => 'SD', 'slug' => 'sd']);
+    $grade = Grade::factory()->create(['level_id' => $level->id, 'name' => 'Kelas 4', 'slug' => 'kelas-4', 'number' => 4]);
+    $examSet = ExamSet::factory()->create(['subject_id' => $subject->id, 'grade_id' => $grade->id, 'is_published' => true]);
+    $link = AffiliateLink::factory()->create(['title' => 'Promo DB Cache', 'is_active' => true]);
+    $link->targets()->create(['grade_id' => $grade->id, 'subject_id' => $subject->id]);
+
+    // First hit populates database cache, second hit unserializes from database cache
+    $this->get('/')->assertOk()->assertSee('Matematika');
+    $this->get('/')->assertOk()->assertSee('Matematika');
+
+    $selector = app(AffiliateSelector::class);
+    expect($selector->selectForExamSet($examSet, 3)->pluck('title')->all())->toBe(['Promo DB Cache']);
+    expect($selector->selectForExamSet($examSet, 3)->pluck('title')->all())->toBe(['Promo DB Cache']);
 });

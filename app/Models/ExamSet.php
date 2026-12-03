@@ -8,11 +8,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class ExamSet extends Model
 {
     /** @use HasFactory<ExamSetFactory> */
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget('sampein.subjects.active'));
+        static::deleted(fn () => Cache::forget('sampein.subjects.active'));
+        static::restored(fn () => Cache::forget('sampein.subjects.active'));
+    }
 
     protected $fillable = [
         'subject_id',

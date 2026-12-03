@@ -13,13 +13,27 @@ class CatalogController extends Controller
 {
     public function home(): View
     {
-        $subjects = Cache::remember('sampein.subjects.active', now()->addMinutes(30), function () {
+        $cachedRows = Cache::remember('sampein.subjects.active', now()->addMinutes(30), function (): array {
             return Subject::query()
                 ->active()
                 ->ordered()
                 ->withCount(['examSets as published_exam_sets_count' => fn ($q) => $q->published()])
-                ->get();
+                ->get()
+                ->map(fn (Subject $subject): array => [
+                    'id' => $subject->id,
+                    'name' => $subject->name,
+                    'slug' => $subject->slug,
+                    'icon' => $subject->icon,
+                    'color' => $subject->color,
+                    'description' => $subject->description,
+                    'sort_order' => $subject->sort_order,
+                    'is_active' => $subject->is_active,
+                    'published_exam_sets_count' => (int) $subject->published_exam_sets_count,
+                ])
+                ->all();
         });
+
+        $subjects = Subject::hydrate($cachedRows);
 
         return view('pages.home', [
             'subjects' => $subjects,

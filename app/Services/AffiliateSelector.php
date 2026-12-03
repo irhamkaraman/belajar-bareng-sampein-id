@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\AffiliatePlatform;
 use App\Models\AffiliateLink;
 use App\Models\AffiliateLinkTarget;
 use App\Models\ExamSet;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -26,14 +28,51 @@ class AffiliateSelector
         $gradeId = $examSet->grade_id;
         $levelId = $examSet->grade?->level_id;
 
-        $candidates = Cache::remember(
+        $cachedRows = Cache::remember(
             'sampein.affiliate_links.active',
             now()->addMinutes(10),
-            fn () => AffiliateLink::query()
-                ->with('targets')
-                ->where('is_active', true)
-                ->get()
+            function (): array {
+                return AffiliateLink::query()
+                    ->with('targets')
+                    ->where('is_active', true)
+                    ->get()
+                    ->map(fn (AffiliateLink $link): array => [
+                        'id' => $link->id,
+                        'title' => $link->title,
+                        'platform' => $link->platform instanceof AffiliatePlatform
+                            ? $link->platform->value
+                            : (string) $link->platform,
+                        'description' => $link->description,
+                        'image_path' => $link->image_path,
+                        'button_text' => $link->button_text,
+                        'web_url' => $link->web_url,
+                        'android_url' => $link->android_url,
+                        'ios_url' => $link->ios_url,
+                        'priority' => (int) $link->priority,
+                        'sort_order' => (int) $link->sort_order,
+                        'is_active' => (bool) $link->is_active,
+                        'starts_at' => $link->starts_at?->toIso8601String(),
+                        'ends_at' => $link->ends_at?->toIso8601String(),
+                        'max_display' => $link->max_display,
+                        'display_count' => (int) $link->display_count,
+                        'targets' => $link->targets->map(fn (AffiliateLinkTarget $target): array => [
+                            'id' => $target->id,
+                            'affiliate_link_id' => $target->affiliate_link_id,
+                            'level_id' => $target->level_id,
+                            'grade_id' => $target->grade_id,
+                            'subject_id' => $target->subject_id,
+                        ])->all(),
+                    ])
+                    ->all();
+            }
         );
+
+        $candidates = collect($cachedRows)->map(function (array $row): AffiliateLink {
+            $link = AffiliateLink::hydrate([Arr::except($row, ['targets'])])->first();
+            $link->setRelation('targets', AffiliateLinkTarget::hydrate($row['targets'] ?? []));
+
+            return $link;
+        });
 
         $now = now();
 
