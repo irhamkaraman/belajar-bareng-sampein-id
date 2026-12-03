@@ -1,7 +1,7 @@
 @php
     $questionIds = $questions->pluck('id')->values()->all();
 @endphp
-<x-layouts.app :title="'Kerjakan: ' . $examSet->title" :noindex="true">
+<x-layouts.app :title="'Kerjakan: ' . $examSet->title" :noindex="true" :sticky-header="false">
     <div
         x-data="examWorkspace({
             storageKey: 'sampein_attempt_{{ $attempt->uuid }}',
@@ -9,56 +9,61 @@
             remainingSeconds: @js($remainingSeconds),
         })"
         x-init="init()"
-        class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8"
     >
-        {{-- Sticky top progress & timer bar --}}
-        <div class="sticky top-[76px] z-20 mb-6 rounded-3xl border-2 border-purple-200 bg-white/95 p-4 sm:p-5 shadow-sm backdrop-blur">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <p class="text-sm font-bold text-ink/60">{{ $examSet->subject->name }} • {{ $examSet->grade->name }}</p>
-                    <p class="text-lg sm:text-xl font-black text-brand-dark">
-                        Soal <span x-text="currentIndex + 1">1</span> dari {{ $questions->count() }}
-                    </p>
+        {{-- Full-width slim sticky progress & timer bar (no floating rounded overlap) --}}
+        <div class="sticky top-0 z-30 border-b-2 border-purple-100 bg-white shadow-sm">
+            <div class="mx-auto max-w-4xl px-4 py-3 sm:px-6 sm:py-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold text-ink/60">{{ $examSet->subject->name }} • {{ $examSet->grade->name }}</p>
+                        <p class="text-lg sm:text-xl font-black text-brand-dark">
+                            Soal <span x-text="currentIndex + 1">1</span> dari {{ $questions->count() }}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span class="rounded-full bg-brand-soft px-4 py-1.5 text-sm font-extrabold text-brand-dark">
+                            Terjawab: <span x-text="answeredCount()">0</span>/{{ $questions->count() }}
+                        </span>
+
+                        @if ($remainingSeconds !== null)
+                            <div
+                                class="inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-lg font-black"
+                                :class="secondsLeft <= 60 ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-amber-900'"
+                                aria-live="polite"
+                            >
+                                <span aria-hidden="true">⏱</span>
+                                <span x-text="formattedTime()">00:00</span>
+                            </div>
+                        @endif
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <span class="rounded-full bg-brand-soft px-4 py-1.5 text-sm font-extrabold text-brand-dark">
-                        Terjawab: <span x-text="answeredCount()">0</span>/{{ $questions->count() }}
-                    </span>
-
-                    @if ($remainingSeconds !== null)
-                        <div
-                            class="inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-lg font-black"
-                            :class="secondsLeft <= 60 ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-amber-900'"
-                            aria-live="polite"
-                        >
-                            <span aria-hidden="true">⏱</span>
-                            <span x-text="formattedTime()">00:00</span>
-                        </div>
-                    @endif
+                {{-- Progress bar --}}
+                <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-brand-soft" role="progressbar" :aria-valuenow="currentIndex + 1" aria-valuemin="1" aria-valuemax="{{ $questions->count() }}">
+                    <div class="h-full rounded-full bg-brand transition-all duration-300" :style="'width: ' + progressPercent() + '%'"></div>
                 </div>
-            </div>
-
-            {{-- Progress bar --}}
-            <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-brand-soft" role="progressbar" :aria-valuenow="currentIndex + 1" aria-valuemin="1" aria-valuemax="{{ $questions->count() }}">
-                <div class="h-full rounded-full bg-brand transition-all duration-300" :style="'width: ' + progressPercent() + '%'"></div>
-            </div>
-
-            {{-- Question navigation chips --}}
-            <div class="mt-4 flex flex-wrap gap-2" aria-label="Navigasi nomor soal">
-                @foreach ($questions as $index => $q)
-                    <button
-                        type="button"
-                        @click="goTo({{ $index }})"
-                        class="inline-flex h-11 min-w-[44px] items-center justify-center rounded-xl px-3 text-base font-extrabold transition cursor-pointer"
-                        :class="chipClass({{ $index }}, '{{ $q->id }}')"
-                        aria-label="Ke soal nomor {{ $index + 1 }}"
-                    >
-                        {{ $index + 1 }}
-                    </button>
-                @endforeach
             </div>
         </div>
+
+        <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+            {{-- Question navigation chips (scrolls naturally, never blocks question text) --}}
+            <div class="rounded-3xl border-2 border-purple-100 bg-brand-soft/40 p-4 sm:p-5">
+                <p class="mb-3 text-sm font-extrabold text-brand-dark">Navigasi Nomor Soal</p>
+                <div class="flex flex-wrap gap-2" aria-label="Navigasi nomor soal">
+                    @foreach ($questions as $index => $q)
+                        <button
+                            type="button"
+                            @click="goTo({{ $index }})"
+                            class="inline-flex h-11 min-w-[44px] items-center justify-center rounded-xl px-3 text-base font-extrabold transition cursor-pointer"
+                            :class="chipClass({{ $index }}, '{{ $q->id }}')"
+                            aria-label="Ke soal nomor {{ $index + 1 }}"
+                        >
+                            {{ $index + 1 }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
 
         <form id="exam-submit-form" method="POST" action="{{ route('attempt.submit', $attempt) }}" @submit="clearStorage()">
             @csrf
@@ -182,6 +187,7 @@
                 </div>
             </div>
         </form>
+        </div>
 
         {{-- Confirmation Modal --}}
         <div

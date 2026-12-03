@@ -1,3 +1,9 @@
+@props([
+    'title' => null,
+    'description' => null,
+    'noindex' => false,
+    'stickyHeader' => true,
+])
 @php
     $siteName = \App\Models\Setting::getValue('site_name', 'Sampein');
     $tagline = \App\Models\Setting::getValue('tagline', 'Belajar bareng, sampai bisa.');
@@ -36,7 +42,7 @@
         Lewati ke konten utama
     </a>
 
-    <header class="sticky top-0 z-30 border-b border-purple-100 bg-white/95 backdrop-blur">
+    <header class="{{ $stickyHeader ? 'sticky top-0 z-30 bg-white/95 backdrop-blur' : 'bg-white' }} border-b border-purple-100">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-3 rounded-2xl py-1 pr-2 transition hover:opacity-90" aria-label="Beranda {{ $siteName }}">
                 <img src="{{ asset('images/logo.svg') }}" alt="Logo {{ $siteName }}" class="h-11 w-11 shrink-0">
