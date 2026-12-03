@@ -54,12 +54,20 @@
         @else
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($subjects as $subject)
+                    @php
+                        $hasValidColor = is_string($subject->color) && preg_match('/^#[0-9A-Fa-f]{6}$/', $subject->color) === 1;
+                    @endphp
                     <a href="{{ route('catalog.levels', $subject) }}"
                        class="group flex flex-col justify-between rounded-3xl border-2 border-purple-100 bg-white p-6 sm:p-7 shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md active:scale-[0.99]">
                         <div class="space-y-4">
                             <div class="flex items-center justify-between gap-3">
-                                <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-soft">
-                                    <x-subject-icon :name="$subject->icon" class="h-9 w-9 text-brand" />
+                                <div
+                                    class="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-soft"
+                                    @if ($hasValidColor)
+                                        style="background-color: {{ $subject->color }}1A;"
+                                    @endif
+                                >
+                                    <x-subject-icon :name="$subject->icon" :color="$hasValidColor ? $subject->color : null" class="h-9 w-9" />
                                 </div>
                                 <span class="rounded-full bg-brand-soft px-3.5 py-1 text-sm font-extrabold text-brand">
                                     {{ $subject->published_exam_sets_count }} paket soal
@@ -119,13 +127,13 @@
                         <tr>
                             <td class="px-5 py-3.5 font-bold text-brand-dark">SD (Sekolah Dasar)</td>
                             <td class="px-5 py-3.5">Kelas 1, 2, 3, 4, 5, dan 6</td>
-                            <td class="px-5 py-3.5">Pilihan Ganda (A-E) &amp; Esai</td>
+                            <td class="px-5 py-3.5">Pilihan Ganda &amp; Esai</td>
                             <td class="px-5 py-3.5">Gratis tanpa login, skor langsung</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3.5 font-bold text-brand-dark">SMP (Sekolah Menengah Pertama)</td>
                             <td class="px-5 py-3.5">Kelas 7, 8, dan 9</td>
-                            <td class="px-5 py-3.5">Pilihan Ganda (A-E) &amp; Esai</td>
+                            <td class="px-5 py-3.5">Pilihan Ganda &amp; Esai</td>
                             <td class="px-5 py-3.5">Gratis tanpa login, skor langsung</td>
                         </tr>
                     </tbody>

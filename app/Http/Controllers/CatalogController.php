@@ -64,6 +64,10 @@ class CatalogController extends Controller
         $levels = Level::query()
             ->active()
             ->ordered()
+            ->whereHas('examSets', function ($query) use ($subject): void {
+                $query->where('exam_sets.subject_id', $subject->id)
+                    ->where('exam_sets.is_published', true);
+            })
             ->withCount(['examSets as published_exam_sets_count' => function ($query) use ($subject): void {
                 $query->where('exam_sets.subject_id', $subject->id)
                     ->where('exam_sets.is_published', true);
@@ -83,6 +87,10 @@ class CatalogController extends Controller
         $grades = $level->grades()
             ->active()
             ->ordered()
+            ->whereHas('examSets', function ($query) use ($subject): void {
+                $query->where('subject_id', $subject->id)
+                    ->where('is_published', true);
+            })
             ->withCount(['examSets as published_exam_sets_count' => function ($query) use ($subject): void {
                 $query->where('subject_id', $subject->id)
                     ->where('is_published', true);

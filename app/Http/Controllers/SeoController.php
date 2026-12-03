@@ -23,8 +23,11 @@ class SeoController extends Controller
             ],
         ];
 
-        $subjects = Subject::query()->active()->ordered()->get();
-        $levels = Level::query()->active()->ordered()->with(['grades' => fn ($q) => $q->active()->ordered()])->get();
+        $subjects = Subject::query()
+            ->active()
+            ->ordered()
+            ->whereHas('examSets', fn ($q) => $q->published())
+            ->get();
 
         foreach ($subjects as $subject) {
             $subjectLastmod = $subject->updated_at?->toAtomString() ?? $defaultLastmod;
@@ -33,6 +36,23 @@ class SeoController extends Controller
                 'lastmod' => $subjectLastmod,
                 'priority' => '0.8',
             ];
+
+            $levels = Level::query()
+                ->active()
+                ->ordered()
+                ->whereHas('examSets', function ($query) use ($subject): void {
+                    $query->where('exam_sets.subject_id', $subject->id)
+                        ->where('exam_sets.is_published', true);
+                })
+                ->with(['grades' => function ($query) use ($subject): void {
+                    $query->active()
+                        ->ordered()
+                        ->whereHas('examSets', function ($examQuery) use ($subject): void {
+                            $examQuery->where('subject_id', $subject->id)
+                                ->where('is_published', true);
+                        });
+                }])
+                ->get();
 
             foreach ($levels as $level) {
                 $urls[] = [
@@ -118,11 +138,18 @@ class SeoController extends Controller
     {
         $siteName = Setting::getValue('site_name', 'Sampein');
         $tagline = Setting::getValue('tagline', 'Belajar bareng, sampai bisa.');
-        $subjects = Subject::query()->active()->ordered()->withCount([
-            'examSets as published_exam_sets_count' => fn ($q) => $q->published(),
-        ])->get();
+        $subjects = Subject::query()
+            ->active()
+            ->ordered()
+            ->whereHas('examSets', fn ($q) => $q->published())
+            ->withCount([
+                'examSets as published_exam_sets_count' => fn ($q) => $q->published(),
+            ])
+            ->get();
         $examSets = ExamSet::query()
             ->published()
+            ->whereHas('subject', fn ($q) => $q->where('is_active', true))
+            ->whereHas('grade', fn ($q) => $q->where('is_active', true))
             ->with(['subject', 'grade.level'])
             ->withCount('questions')
             ->ordered()
@@ -158,7 +185,7 @@ class SeoController extends Controller
         $lines[] = '';
         $lines[] = '## Fakta Utama Platform';
         $lines[] = '- Akses 100% gratis dan publik tanpa login atau registrasi akun siswa.';
-        $lines[] = '- Mendukung soal Pilihan Ganda (A-E) dan Esai dengan penilaian kata kunci otomatis.';
+        $lines[] = '- Mendukung soal Pilihan Ganda dan Esai dengan penilaian kata kunci otomatis.';
         $lines[] = '- Skor akhir langsung muncul setelah selesai mengerjakan soal.';
         $lines[] = '- Bahasa pengantar dan soal: Bahasa Indonesia.';
         $lines[] = '- Dokumentasi katalog lengkap untuk AI agent: '.route('seo.llms-full');
@@ -173,9 +200,15 @@ class SeoController extends Controller
         $siteName = Setting::getValue('site_name', 'Sampein');
         $tagline = Setting::getValue('tagline', 'Belajar bareng, sampai bisa.');
         $levels = Level::query()->active()->ordered()->with(['grades' => fn ($q) => $q->active()->ordered()])->get();
-        $subjects = Subject::query()->active()->ordered()->get();
+        $subjects = Subject::query()
+            ->active()
+            ->ordered()
+            ->whereHas('examSets', fn ($q) => $q->published())
+            ->get();
         $examSets = ExamSet::query()
             ->published()
+            ->whereHas('subject', fn ($q) => $q->where('is_active', true))
+            ->whereHas('grade', fn ($q) => $q->where('is_active', true))
             ->with(['subject', 'grade.level'])
             ->withCount('questions')
             ->ordered()

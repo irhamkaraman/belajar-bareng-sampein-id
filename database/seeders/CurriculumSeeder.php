@@ -10,6 +10,10 @@ use App\Models\Level;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Subject;
+use Database\Seeders\BankSoal\AgamaMulokAkmBankSeeder;
+use Database\Seeders\BankSoal\IpasTechKaryaBankSeeder;
+use Database\Seeders\BankSoal\SdWajibBankSeeder;
+use Database\Seeders\BankSoal\SmpWajibBankSeeder;
 use Illuminate\Database\Seeder;
 
 class CurriculumSeeder extends Seeder
@@ -37,15 +41,15 @@ class CurriculumSeeder extends Seeder
                 'name' => 'IPA',
                 'slug' => 'ipa',
                 'icon' => 'beaker',
-                'color' => '#5B21B6',
-                'description' => 'Mengenal alam, makhluk hidup, energi, dan percobaan sains seru.',
+                'color' => '#0284C7',
+                'description' => 'Mengenal alam, makhluk hidup, energi, dan percobaan sains seru untuk SMP.',
                 'sort_order' => 3,
             ],
             [
                 'name' => 'IPS',
                 'slug' => 'ips',
                 'icon' => 'globe-alt',
-                'color' => '#4C1D95',
+                'color' => '#0D9488',
                 'description' => 'Belajar geografi, sejarah Indonesia, ekonomi, dan kehidupan sosial.',
                 'sort_order' => 4,
             ],
@@ -53,17 +57,129 @@ class CurriculumSeeder extends Seeder
                 'name' => 'Bahasa Inggris',
                 'slug' => 'bahasa-inggris',
                 'icon' => 'language',
-                'color' => '#8B5CF6',
-                'description' => 'Kosakata, grammar dasar, dan percakapan bahasa Inggris yang mudah dipahami.',
+                'color' => '#4F46E5',
+                'description' => 'Kosakata, grammar dasar, dan bacaan bahasa Inggris yang mudah dipahami.',
                 'sort_order' => 5,
             ],
             [
-                'name' => 'PKN',
+                'name' => 'Pendidikan Pancasila',
                 'slug' => 'pkn',
                 'icon' => 'shield-check',
-                'color' => '#6D28D9',
+                'color' => '#DC2626',
                 'description' => 'Pancasila, UUD 1945, hak dan kewajiban, serta nilai kebersamaan.',
                 'sort_order' => 6,
+            ],
+            [
+                'name' => 'IPAS',
+                'slug' => 'ipas',
+                'icon' => 'sparkles',
+                'color' => '#059669',
+                'description' => 'Ilmu Pengetahuan Alam dan Sosial untuk siswa SD kelas 3 sampai 6.',
+                'sort_order' => 7,
+            ],
+            [
+                'name' => 'Informatika',
+                'slug' => 'informatika',
+                'icon' => 'computer-desktop',
+                'color' => '#2563EB',
+                'description' => 'Berpikir komputasional, perangkat komputer, internet aman, dan analisis data.',
+                'sort_order' => 8,
+            ],
+            [
+                'name' => 'Koding & Kecerdasan Artifisial',
+                'slug' => 'koding-ai',
+                'icon' => 'code-bracket',
+                'color' => '#7C3AED',
+                'description' => 'Belajar logika pemrograman dasar, algoritma, dan etika penggunaan AI.',
+                'sort_order' => 9,
+            ],
+            [
+                'name' => 'PJOK',
+                'slug' => 'pjok',
+                'icon' => 'trophy',
+                'color' => '#EA580C',
+                'description' => 'Latihan gerak dasar, permainan bola, kebugaran jasmani, dan pola hidup sehat.',
+                'sort_order' => 10,
+            ],
+            [
+                'name' => 'Seni Budaya',
+                'slug' => 'seni-budaya',
+                'icon' => 'paint-brush',
+                'color' => '#DB2777',
+                'description' => 'Mengenal seni rupa, musik, tari, dan teater Nusantara yang kreatif.',
+                'sort_order' => 11,
+            ],
+            [
+                'name' => 'Prakarya',
+                'slug' => 'prakarya',
+                'icon' => 'wrench-screwdriver',
+                'color' => '#D97706',
+                'description' => 'Latihan kerajinan, rekayasa teknologi sederhana, budi daya, dan pengolahan.',
+                'sort_order' => 12,
+            ],
+            [
+                'name' => 'Pendidikan Agama Islam',
+                'slug' => 'pai',
+                'icon' => 'moon',
+                'color' => '#16A34A',
+                'description' => 'Belajar huruf hijaiah, ibadah, akhlak mulia, Al-Quran, dan sejarah Islam.',
+                'sort_order' => 13,
+            ],
+            [
+                'name' => 'Pendidikan Agama Kristen',
+                'slug' => 'pak',
+                'icon' => 'heart',
+                'color' => '#0369A1',
+                'description' => 'Mengenal kasih Tuhan, nilai Alkitab, doa, dan sikap melayani sesama.',
+                'sort_order' => 14,
+            ],
+            [
+                'name' => 'Pendidikan Agama Katolik',
+                'slug' => 'pendidikan-agama-katolik',
+                'icon' => 'heart',
+                'color' => '#4338CA',
+                'description' => 'Mendalami iman Katolik, sakramen, ajaran kasih, dan kehidupan menggereja.',
+                'sort_order' => 15,
+            ],
+            [
+                'name' => 'Pendidikan Agama Hindu',
+                'slug' => 'pendidikan-agama-hindu',
+                'icon' => 'sun',
+                'color' => '#C2410C',
+                'description' => 'Belajar ajaran Dharma, Tri Hita Karana, doa, dan nilai budi pekerti Hindu.',
+                'sort_order' => 16,
+            ],
+            [
+                'name' => 'Pendidikan Agama Buddha',
+                'slug' => 'pendidikan-agama-buddha',
+                'icon' => 'sparkles',
+                'color' => '#B45309',
+                'description' => 'Memahami nilai kasih sayang, Pancasila Buddhis, dan kebijaksanaan hidup.',
+                'sort_order' => 17,
+            ],
+            [
+                'name' => 'Pendidikan Agama Khonghucu',
+                'slug' => 'pendidikan-agama-khonghucu',
+                'icon' => 'academic-cap',
+                'color' => '#991B1B',
+                'description' => 'Belajar kebajikan, bakti kepada orang tua, kejujuran, dan harmoni sesama.',
+                'sort_order' => 18,
+            ],
+            [
+                'name' => 'Bahasa Daerah',
+                'slug' => 'bahasa-daerah',
+                'icon' => 'chat-bubble-left-right',
+                'color' => '#0F766E',
+                'description' => 'Melestarikan bahasa Jawa dan Sunda lewat unggah-ungguh, aksara, dan tembang.',
+                'sort_order' => 19,
+            ],
+            [
+                'name' => 'AKM & TKA',
+                'slug' => 'akm-tka',
+                'icon' => 'puzzle-piece',
+                'color' => '#9333EA',
+                'description' => 'Simulasi literasi membaca, numerasi, dan Tes Kemampuan Akademik SD dan SMP.',
+                'sort_order' => 20,
             ],
         ];
 
@@ -274,12 +390,12 @@ class CurriculumSeeder extends Seeder
                     'type' => QuestionType::MultipleChoice,
                     'body' => '<p>Urutan tingkatan takson tumbuhan dari yang paling tinggi ke paling rendah adalah ...</p>',
                     'points' => 10,
-                    'explanation' => '<p>Urutan takson dari tertinggi ke terendah: Kingdom – Divisi – Kelas – Ordo – Famili – Genus – Spesies.</p>',
+                    'explanation' => '<p>Urutan takson dari tertinggi ke terendah: Kingdom - Divisi - Kelas - Ordo - Famili - Genus - Spesies.</p>',
                     'options' => [
-                        ['label' => 'A', 'body' => 'Kingdom – Divisi – Kelas – Ordo – Famili – Genus – Spesies', 'is_correct' => true],
-                        ['label' => 'B', 'body' => 'Kingdom – Kelas – Divisi – Ordo – Famili – Genus – Spesies', 'is_correct' => false],
-                        ['label' => 'C', 'body' => 'Spesies – Genus – Famili – Ordo – Kelas – Divisi – Kingdom', 'is_correct' => false],
-                        ['label' => 'D', 'body' => 'Kingdom – Ordo – Divisi – Kelas – Genus – Famili – Spesies', 'is_correct' => false],
+                        ['label' => 'A', 'body' => 'Kingdom - Divisi - Kelas - Ordo - Famili - Genus - Spesies', 'is_correct' => true],
+                        ['label' => 'B', 'body' => 'Kingdom - Kelas - Divisi - Ordo - Famili - Genus - Spesies', 'is_correct' => false],
+                        ['label' => 'C', 'body' => 'Spesies - Genus - Famili - Ordo - Kelas - Divisi - Kingdom', 'is_correct' => false],
+                        ['label' => 'D', 'body' => 'Kingdom - Ordo - Divisi - Kelas - Genus - Famili - Spesies', 'is_correct' => false],
                     ],
                 ],
                 [
@@ -420,6 +536,19 @@ class CurriculumSeeder extends Seeder
                 ],
             ]
         );
+
+        $bankSeeders = [
+            SdWajibBankSeeder::class,
+            SmpWajibBankSeeder::class,
+            IpasTechKaryaBankSeeder::class,
+            AgamaMulokAkmBankSeeder::class,
+        ];
+
+        foreach ($bankSeeders as $seederClass) {
+            if (class_exists($seederClass)) {
+                $this->call($seederClass);
+            }
+        }
     }
 
     /**
