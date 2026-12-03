@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ExamSet;
+use App\Models\Grade;
+use App\Models\Level;
+use App\Models\Subject;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
+
+class CatalogController extends Controller
+{
+    public function home(): View
+    {
+        $subjects = Cache::remember('sampein.subjects.active', now()->addMinutes(30), function () {
+            return Subject::query()
+                ->active()
+                ->ordered()
+                ->withCount(['examSets as published_exam_sets_count' => fn ($q) => $q->published()])
+                ->get();
+        });
+
+        return view('pages.home', [
+            'subjects' => $subjects,
+        ]);
+    }
+
+    public function levels(Subject $subject): View
+    {
+        abort_unless($subject->is_active, 404);
+
+        $levels = Level::query()
+            ->active()
+            ->ordered()
+            ->withCount(['examSets as published_exam_sets_count' => function ($query) use ($subject): void {
+                $query->where('exam_sets.subject_id', $subject->id)
+                    ->where('exam_sets.is_published', true);
+            }])
+            ->get();
+
+        return view('pages.levels', [
+            'subject' => $subject,
+            'levels' => $levels,
+        ]);
+    }
+
+    public function grades(Subject $subject, Level $level): View
+    {
+        abort_unless($subject->is_active && $level->is_active, 404);
+
+        $grades = $level->grades()
+            ->active()
+            ->ordered()
+            ->withCount(['examSets as published_exam_sets_count' => function ($query) use ($subject): void {
+                $query->where('subject_id', $subject->id)
+                    ->where('is_published', true);
+            }])
+            ->get();
+
+        return view('pages.grades', [
+            'subject' => $subject,
+            'level' => $level,
+            'grades' => $grades,
+        ]);
+    }
+
+    public function examSets(Subject $subject, Level $level, Grade $grade): View
+    {
+        abort_unless(
+            $subject->is_active
+            && $level->is_active
+            && $grade->is_active
+            && $grade->level_id === $level->id,
+            404
+        );
+
+        $examSets = ExamSet::query()
+            ->published()
+            ->where('subject_id', $subject->id)
+            ->where('grade_id', $grade->id)
+            ->ordered()
+            ->withCount('questions')
+            ->get();
+
+        return view('pages.exam-sets', [
+            'subject' => $subject,
+            'level' => $level,
+            'grade' => $grade,
+            'examSets' => $examSets,
+        ]);
+    }
+}
