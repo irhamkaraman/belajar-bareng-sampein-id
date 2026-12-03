@@ -3,6 +3,8 @@
     'description' => null,
     'noindex' => false,
     'stickyHeader' => true,
+    'canonical' => null,
+    'ogType' => 'website',
 ])
 @php
     $siteName = \App\Models\Setting::getValue('site_name', 'Sampein');
@@ -11,6 +13,28 @@
     $whatsapp = \App\Models\Setting::getValue('whatsapp_contact', '');
     $pageTitle = isset($title) ? "{$title} | {$siteName}" : "{$siteName} | {$tagline}";
     $pageDescription = $description ?? 'Platform latihan soal gratis untuk siswa SD dan SMP. Kerjakan soal pilihan ganda dan esai, lihat skor langsung, dan pelajari pembahasannya.';
+    $canonicalUrl = $canonical ?? url()->current();
+    $ogImage = asset('images/og-sampein.png');
+
+    $orgSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'EducationalOrganization',
+        'name' => $siteName,
+        'url' => url('/'),
+        'logo' => asset('images/logo.svg'),
+        'description' => $tagline . ' Platform latihan soal online gratis tanpa login untuk siswa SD dan SMP di Indonesia.',
+        'areaServed' => 'ID',
+    ];
+
+    $websiteSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => $siteName,
+        'alternateName' => 'Sampein.id',
+        'url' => url('/'),
+        'inLanguage' => 'id',
+        'description' => $pageDescription,
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -22,15 +46,34 @@
     <meta name="description" content="{{ $pageDescription }}">
     @if (!empty($noindex))
         <meta name="robots" content="noindex, nofollow">
+    @else
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+        <link rel="canonical" href="{{ $canonicalUrl }}">
     @endif
 
-    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="{{ $ogType }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $pageDescription }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="{{ route('seo.llms') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+
+    @if (empty($noindex))
+        <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @stack('structured-data')
+    @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

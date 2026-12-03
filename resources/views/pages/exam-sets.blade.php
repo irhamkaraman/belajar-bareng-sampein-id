@@ -1,4 +1,29 @@
-<x-layouts.app :title="$subject->name . ' ' . $grade->name" :description="'Daftar paket soal latihan ' . $subject->name . ' untuk ' . $grade->name . ' (' . $level->name . ').'">
+@php
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $subject->name, 'item' => route('catalog.levels', $subject)],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $level->name, 'item' => route('catalog.grades', [$subject, $level])],
+            ['@type' => 'ListItem', 'position' => 4, 'name' => $grade->name, 'item' => route('catalog.exam-sets', [$subject, $level, $grade])],
+        ],
+    ];
+    $collectionSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => "Paket Soal {$subject->name} {$grade->name} ({$level->name})",
+        'description' => "Daftar paket soal latihan {$subject->name} untuk siswa {$grade->name} ({$level->name}) lengkap dengan skor langsung dan pembahasan.",
+        'url' => route('catalog.exam-sets', [$subject, $level, $grade]),
+        'inLanguage' => 'id',
+    ];
+@endphp
+<x-layouts.app :title="$subject->name . ' ' . $grade->name" :description="'Daftar paket soal latihan ' . $subject->name . ' untuk ' . $grade->name . ' (' . $level->name . ') gratis tanpa login di Sampein.'">
+    @push('structured-data')
+        <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endpush
+
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <x-breadcrumb
             :items="[

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ExamSet;
 use App\Models\Grade;
 use App\Models\Level;
+use App\Models\Question;
 use App\Models\Subject;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -13,8 +14,8 @@ class CatalogController extends Controller
 {
     public function home(): View
     {
-        $cachedRows = Cache::remember('sampein.subjects.active', now()->addMinutes(30), function (): array {
-            return Subject::query()
+        $cachedData = Cache::remember('sampein.subjects.active', now()->addMinutes(30), function (): array {
+            $subjects = Subject::query()
                 ->active()
                 ->ordered()
                 ->withCount(['examSets as published_exam_sets_count' => fn ($q) => $q->published()])
@@ -31,12 +32,28 @@ class CatalogController extends Controller
                     'published_exam_sets_count' => (int) $subject->published_exam_sets_count,
                 ])
                 ->all();
+
+            $totalPublishedExamSets = ExamSet::query()->published()->count();
+            $totalPublishedQuestions = Question::query()
+                ->whereHas('examSet', fn ($q) => $q->published())
+                ->count();
+            $latestUpdated = ExamSet::query()->published()->max('updated_at');
+
+            return [
+                'subjects' => $subjects,
+                'total_exam_sets' => $totalPublishedExamSets,
+                'total_questions' => $totalPublishedQuestions,
+                'latest_updated_at' => $latestUpdated ? now()->parse($latestUpdated)->toIso8601String() : null,
+            ];
         });
 
-        $subjects = Subject::hydrate($cachedRows);
+        $subjects = Subject::hydrate($cachedData['subjects'] ?? []);
 
         return view('pages.home', [
             'subjects' => $subjects,
+            'totalExamSets' => (int) ($cachedData['total_exam_sets'] ?? 0),
+            'totalQuestions' => (int) ($cachedData['total_questions'] ?? 0),
+            'latestUpdatedAt' => $cachedData['latest_updated_at'] ?? null,
         ]);
     }
 

@@ -1,4 +1,27 @@
-<x-layouts.app :title="$subject->name . ' - Pilih Tingkatan'" :description="'Pilih tingkatan SD atau SMP untuk latihan soal ' . $subject->name . ' di Sampein.'">
+@php
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $subject->name, 'item' => route('catalog.levels', $subject)],
+        ],
+    ];
+    $collectionSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => "Latihan Soal {$subject->name} SD dan SMP",
+        'description' => "Pilih tingkatan SD atau SMP untuk latihan soal {$subject->name} gratis di Sampein.",
+        'url' => route('catalog.levels', $subject),
+        'inLanguage' => 'id',
+    ];
+@endphp
+<x-layouts.app :title="$subject->name . ' - Pilih Tingkatan'" :description="'Pilih tingkatan SD atau SMP untuk latihan soal ' . $subject->name . ' gratis dengan pembahasan lengkap di Sampein.'">
+    @push('structured-data')
+        <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endpush
+
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <x-breadcrumb
             :items="[

@@ -2,9 +2,48 @@
     $subject = $examSet->subject;
     $grade = $examSet->grade;
     $level = $grade->level;
+
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $subject->name, 'item' => route('catalog.levels', $subject)],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $level->name, 'item' => route('catalog.grades', [$subject, $level])],
+            ['@type' => 'ListItem', 'position' => 4, 'name' => $grade->name, 'item' => route('catalog.exam-sets', [$subject, $level, $grade])],
+            ['@type' => 'ListItem', 'position' => 5, 'name' => $examSet->title, 'item' => route('exam.intro', $examSet)],
+        ],
+    ];
+
+    $quizSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Quiz',
+        'name' => $examSet->title,
+        'description' => $examSet->description ?: "Latihan soal {$examSet->title} mata pelajaran {$subject->name} untuk {$grade->name} ({$level->name}).",
+        'url' => route('exam.intro', $examSet),
+        'inLanguage' => 'id',
+        'isAccessibleForFree' => true,
+        'educationalLevel' => "{$level->name} {$grade->name}",
+        'about' => [
+            '@type' => 'Thing',
+            'name' => $subject->name,
+        ],
+        'provider' => [
+            '@type' => 'EducationalOrganization',
+            'name' => 'Sampein',
+            'url' => url('/'),
+        ],
+        'datePublished' => $examSet->created_at?->toIso8601String(),
+        'dateModified' => $examSet->updated_at?->toIso8601String(),
+    ];
 @endphp
-<x-layouts.app :title="$examSet->title" :description="$examSet->description ?? ('Latihan soal ' . $examSet->title . ' untuk ' . $grade->name . ' ' . $level->name)">
-    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+<x-layouts.app :title="$examSet->title" :description="$examSet->description ?? ('Latihan soal ' . $examSet->title . ' untuk ' . $grade->name . ' ' . $level->name . ' gratis tanpa login di Sampein.')">
+    @push('structured-data')
+        <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($quizSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endpush
+
+    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 space-y-8">
         <x-breadcrumb
             :items="[
                 ['label' => 'Beranda', 'url' => route('home')],
@@ -85,5 +124,14 @@
                 </form>
             @endif
         </div>
+
+        <section class="rounded-3xl border border-purple-100 bg-brand-soft/40 p-6 sm:p-8 space-y-3">
+            <h2 class="text-xl sm:text-2xl font-black text-brand-dark">
+                Informasi Latihan {{ $examSet->title }}
+            </h2>
+            <p class="text-base leading-relaxed text-ink/80">
+                Paket latihan <strong>{{ $examSet->title }}</strong> ditujukan bagi siswa {{ $level->name }} {{ $grade->name }} pada mata pelajaran {{ $subject->name }}. Total terdapat {{ $examSet->questions_count }} butir soal dengan batas nilai lulus (KKM) {{ $examSet->pass_score }} dan {{ $examSet->duration_minutes ? 'durasi pengerjaan ' . $examSet->duration_minutes . ' menit' : 'waktu pengerjaan bebas tanpa batas' }}. Setelah selesai mengumpulkan jawaban, skor langsung ditampilkan beserta akses menuju pembahasan tiap soal.
+            </p>
+        </section>
     </div>
 </x-layouts.app>
