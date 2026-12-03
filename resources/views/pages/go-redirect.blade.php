@@ -1,7 +1,7 @@
 <x-layouts.app title="Membuka Aplikasi..." :noindex="true">
     <div class="mx-auto max-w-xl px-4 py-16 text-center space-y-6">
-        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-soft text-4xl">
-            🚀
+        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-soft">
+            <x-heroicon-o-rocket-launch class="h-10 w-10 text-brand" aria-hidden="true" />
         </div>
         <h1 class="text-2xl sm:text-3xl font-black text-brand-dark">
             Sedang membuka {{ $affiliateLink->title }}...
@@ -11,8 +11,9 @@
         </p>
         <a href="{{ $webUrl }}"
            rel="nofollow sponsored noopener"
-           class="inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-brand px-8 py-4 text-lg font-extrabold text-white shadow-sm hover:bg-brand-dark transition">
-            Lanjutkan ke Browser →
+           class="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-brand px-8 py-4 text-lg font-extrabold text-white shadow-sm hover:bg-brand-dark transition">
+            <span>Lanjutkan ke Browser</span>
+            <x-heroicon-o-arrow-right class="h-5 w-5 shrink-0" aria-hidden="true" />
         </a>
     </div>
 

@@ -8,7 +8,7 @@
 
 ## Fitur Utama
 
-- **Publik & Anonim (Tanpa Login Siswa):** Alur berurutan `Pelajaran → Tingkatan (SD/SMP) → Kelas (1-9) → Paket Soal → Kerjakan → Hasil → Gerbang Afiliasi → Pembahasan`.
+- **Publik & Anonim (Tanpa Login Siswa):** Alur berurutan `Pelajaran > Tingkatan (SD/SMP) > Kelas (1-9) > Paket Soal > Kerjakan > Hasil > Gerbang Afiliasi > Pembahasan`.
 - **UI Ramah Anak (Tema Ungu & Putih):** Font Nunito / Plus Jakarta Sans berukuran besar (`18px` dasar, `20-22px` soal), tombol besar (`min-h-[56px]`), progress bar, timer sticky, navigasi chip nomor soal, modal konfirmasi, serta penyimpanan sementara di `sessionStorage`.
 - **Penilaian Otomatis (`ScoringService`):** Pilihan ganda dinilai penuh/nol, sementara esai dinilai otomatis berbasis kata kunci berbobot dan normalisasi teks.
 - **Gerbang Afiliasi & Smart Redirect (`/go/{id}`):**
@@ -95,7 +95,7 @@
 
 ## Cara Menambah Paket Soal & Soal
 
-1. Masuk ke `/admin` → menu **Kurikulum & Soal → Paket Soal**.
+1. Masuk ke `/admin` > menu **Kurikulum & Soal > Paket Soal**.
 2. Klik **New Paket Soal**, pilih **Mata Pelajaran** dan **Kelas**, isi judul, durasi (opsional), KKM, lalu aktifkan toggle **Terbitkan (Publik)**.
 3. Simpan paket soal. Di bagian bawah halaman edit akan muncul tab **Daftar Soal** (`QuestionsRelationManager`).
 4. Klik **Tambah Soal**, pilih tipe:
@@ -107,12 +107,12 @@
 
 ## Cara Menambah Link Afiliasi
 
-1. Masuk ke `/admin` → menu **Monetisasi & Afiliasi → Link Afiliasi**.
+1. Masuk ke `/admin` > menu **Monetisasi & Afiliasi > Link Afiliasi**.
 2. Isi judul produk, platform (`TikTok Shop`, `Shopee`, `Tokopedia`, `Lazada`, `Lainnya`), deskripsi, gambar opsional, teks tombol, serta **Web URL** (wajib).
 3. Opsional: isi **Android Deep Link** dan **iOS Deep Link** untuk membuka aplikasi langsung di HP (otomatis fallback ke Web URL jika aplikasi tidak terbuka).
 4. Atur **Prioritas** (angka lebih besar tampil lebih dulu), **Urutan Tampil (`sort_order`)**, jadwal tayang (`starts_at` / `ends_at`), dan **Batas Jumlah Tampil**.
 5. Pada bagian **Penargetan**, pilih Tingkatan, Kelas, atau Mata Pelajaran tertentu (kosongkan semua jika ingin tampil untuk seluruh soal).
-6. Pengaturan perilaku gerbang (`after_click` vs `after_countdown`, jumlah link tampil, durasi hitung mundur, dan timeout fallback) tersedia di menu **Laporan & Pengaturan → Pengaturan**.
+6. Pengaturan perilaku gerbang (`after_click` vs `after_countdown`, jumlah link tampil, durasi hitung mundur, dan timeout fallback) tersedia di menu **Laporan & Pengaturan > Pengaturan**.
 
 ---
 

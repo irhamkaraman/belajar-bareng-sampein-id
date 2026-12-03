@@ -21,7 +21,7 @@
             <div class="space-y-3">
                 <div class="flex flex-wrap gap-2">
                     <span class="rounded-full bg-brand-soft px-4 py-1 text-sm font-extrabold text-brand-dark">
-                        {{ $subject->name }} • {{ $level->name }} • {{ $grade->name }}
+                        {{ $subject->name }} | {{ $level->name }} | {{ $grade->name }}
                     </span>
                 </div>
                 <h1 class="text-3xl sm:text-4xl font-black text-brand-dark leading-tight">
@@ -80,7 +80,7 @@
                         type="submit"
                         class="inline-flex min-h-[60px] w-full items-center justify-center gap-2 rounded-2xl bg-brand px-8 py-4 text-xl font-black text-white shadow-md transition hover:bg-brand-dark active:scale-[0.99] cursor-pointer">
                         <span>Mulai Kerjakan Sekarang</span>
-                        <span aria-hidden="true">→</span>
+                        <x-heroicon-o-arrow-right class="h-6 w-6 shrink-0" aria-hidden="true" />
                     </button>
                 </form>
             @endif

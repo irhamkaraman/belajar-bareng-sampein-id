@@ -38,11 +38,18 @@
                 <article class="rounded-3xl border-2 {{ $isCorrect ? 'border-green-200' : 'border-rose-200' }} bg-white p-6 sm:p-8 shadow-sm space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="rounded-full bg-brand-soft px-4 py-1 text-sm font-extrabold text-brand-dark">
-                            Soal #{{ $index + 1 }} • {{ $question->type->label() }}
+                            Soal #{{ $index + 1 }} | {{ $question->type->label() }}
                         </span>
-                        <span class="rounded-full px-4 py-1 text-sm font-extrabold {{ $isCorrect ? 'bg-green-100 text-green-800' : 'bg-rose-100 text-rose-800' }}">
-                            {{ $isCorrect ? 'Benar ✓' : 'Belum Tepat ✗' }}
-                            ({{ rtrim(rtrim(number_format((float) ($attemptAnswer?->earned_points ?? 0), 2, '.', ''), '0'), '.') }}/{{ $question->points }} poin)
+                        <span class="inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-sm font-extrabold {{ $isCorrect ? 'bg-green-100 text-green-800' : 'bg-rose-100 text-rose-800' }}">
+                            @if ($isCorrect)
+                                <x-heroicon-o-check-circle class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            @else
+                                <x-heroicon-o-x-circle class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            @endif
+                            <span>
+                                {{ $isCorrect ? 'Benar' : 'Belum Tepat' }}
+                                ({{ rtrim(rtrim(number_format((float) ($attemptAnswer?->earned_points ?? 0), 2, '.', ''), '0'), '.') }}/{{ $question->points }} poin)
+                            </span>
                         </span>
                     </div>
 

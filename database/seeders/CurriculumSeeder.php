@@ -20,7 +20,7 @@ class CurriculumSeeder extends Seeder
             [
                 'name' => 'Bahasa Indonesia',
                 'slug' => 'bahasa-indonesia',
-                'icon' => '📖',
+                'icon' => 'book-open',
                 'color' => '#7C3AED',
                 'description' => 'Latihan membaca pemahaman, tata bahasa, ide pokok, dan menulis kalimat efektif.',
                 'sort_order' => 1,
@@ -28,7 +28,7 @@ class CurriculumSeeder extends Seeder
             [
                 'name' => 'Matematika',
                 'slug' => 'matematika',
-                'icon' => '🧮',
+                'icon' => 'calculator',
                 'color' => '#6D28D9',
                 'description' => 'Latihan berhitung, pecahan, geometri, aljabar, dan soal cerita sehari-hari.',
                 'sort_order' => 2,
@@ -36,7 +36,7 @@ class CurriculumSeeder extends Seeder
             [
                 'name' => 'IPA',
                 'slug' => 'ipa',
-                'icon' => '🔬',
+                'icon' => 'beaker',
                 'color' => '#5B21B6',
                 'description' => 'Mengenal alam, makhluk hidup, energi, dan percobaan sains seru.',
                 'sort_order' => 3,
@@ -44,7 +44,7 @@ class CurriculumSeeder extends Seeder
             [
                 'name' => 'IPS',
                 'slug' => 'ips',
-                'icon' => '🌍',
+                'icon' => 'globe-alt',
                 'color' => '#4C1D95',
                 'description' => 'Belajar geografi, sejarah Indonesia, ekonomi, dan kehidupan sosial.',
                 'sort_order' => 4,
@@ -52,7 +52,7 @@ class CurriculumSeeder extends Seeder
             [
                 'name' => 'Bahasa Inggris',
                 'slug' => 'bahasa-inggris',
-                'icon' => '🇬🇧',
+                'icon' => 'language',
                 'color' => '#8B5CF6',
                 'description' => 'Kosakata, grammar dasar, dan percakapan bahasa Inggris yang mudah dipahami.',
                 'sort_order' => 5,
@@ -60,7 +60,7 @@ class CurriculumSeeder extends Seeder
             [
                 'name' => 'PKN',
                 'slug' => 'pkn',
-                'icon' => '🇮🇩',
+                'icon' => 'shield-check',
                 'color' => '#6D28D9',
                 'description' => 'Pancasila, UUD 1945, hak dan kewajiban, serta nilai kebersamaan.',
                 'sort_order' => 6,

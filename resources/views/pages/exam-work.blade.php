@@ -15,7 +15,7 @@
             <div class="mx-auto max-w-4xl px-4 py-3 sm:px-6 sm:py-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p class="text-xs sm:text-sm font-bold text-ink/60">{{ $examSet->subject->name }} • {{ $examSet->grade->name }}</p>
+                        <p class="text-xs sm:text-sm font-bold text-ink/60">{{ $examSet->subject->name }} | {{ $examSet->grade->name }}</p>
                         <p class="text-lg sm:text-xl font-black text-brand-dark">
                             Soal <span x-text="currentIndex + 1">1</span> dari {{ $questions->count() }}
                         </p>
@@ -32,7 +32,7 @@
                                 :class="secondsLeft <= 60 ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-amber-900'"
                                 aria-live="polite"
                             >
-                                <span aria-hidden="true">⏱</span>
+                                <x-heroicon-o-clock class="h-5 w-5 shrink-0" aria-hidden="true" />
                                 <span x-text="formattedTime()">00:00</span>
                             </div>
                         @endif
@@ -77,7 +77,7 @@
                 >
                     <div class="flex items-center justify-between gap-3">
                         <span class="inline-flex items-center rounded-full bg-brand-soft px-4 py-1 text-sm font-extrabold text-brand-dark">
-                            Soal #{{ $index + 1 }} • {{ $question->type->label() }}
+                            Soal #{{ $index + 1 }} | {{ $question->type->label() }}
                         </span>
                         <span class="text-sm font-bold text-ink/60">
                             {{ $question->points }} poin
@@ -164,7 +164,8 @@
                     :disabled="currentIndex === 0"
                     class="inline-flex min-h-[56px] w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border-2 border-purple-200 bg-white px-7 py-3 text-lg font-extrabold text-brand-dark transition hover:bg-brand-soft disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
-                    <span>← Sebelumnya</span>
+                    <x-heroicon-o-arrow-left class="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span>Sebelumnya</span>
                 </button>
 
                 <div class="flex flex-col gap-3 sm:flex-row">
@@ -174,7 +175,8 @@
                         @click="next()"
                         class="inline-flex min-h-[56px] w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-brand px-8 py-3 text-lg font-extrabold text-white shadow-sm transition hover:bg-brand-dark cursor-pointer"
                     >
-                        <span>Selanjutnya →</span>
+                        <span>Selanjutnya</span>
+                        <x-heroicon-o-arrow-right class="h-5 w-5 shrink-0" aria-hidden="true" />
                     </button>
 
                     <button
@@ -182,7 +184,8 @@
                         @click="requestFinish()"
                         class="inline-flex min-h-[56px] w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-accent px-8 py-3 text-lg font-black text-ink shadow-sm transition hover:brightness-95 cursor-pointer"
                     >
-                        <span>Selesai &amp; Kumpulkan ✓</span>
+                        <x-heroicon-o-check-circle class="h-5 w-5 shrink-0" aria-hidden="true" />
+                        <span>Selesai &amp; Kumpulkan</span>
                     </button>
                 </div>
             </div>

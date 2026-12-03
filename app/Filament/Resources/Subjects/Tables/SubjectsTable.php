@@ -24,7 +24,8 @@ class SubjectsTable
                     ->label('#')
                     ->sortable(),
                 TextColumn::make('icon')
-                    ->label('Ikon'),
+                    ->label('Ikon')
+                    ->badge(),
                 TextColumn::make('name')
                     ->label('Nama Pelajaran')
                     ->searchable()

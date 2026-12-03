@@ -13,7 +13,7 @@
 
         <div class="mb-8 rounded-3xl bg-brand-soft p-6 sm:p-8 border border-purple-100">
             <h1 class="text-3xl sm:text-4xl font-black text-brand-dark">
-                Paket Soal {{ $subject->name }} — {{ $grade->name }}
+                Paket Soal {{ $subject->name }} - {{ $grade->name }}
             </h1>
             <p class="mt-2 text-lg text-ink/80">Pilih paket latihan soal di bawah ini untuk langsung dikerjakan.</p>
         </div>
@@ -55,8 +55,9 @@
                         </div>
 
                         <a href="{{ route('exam.intro', $examSet) }}"
-                           class="mt-6 inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-brand px-6 py-3.5 text-lg font-extrabold text-white shadow-sm hover:bg-brand-dark transition">
-                            Buka Paket Soal →
+                           class="mt-6 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-brand px-6 py-3.5 text-lg font-extrabold text-white shadow-sm hover:bg-brand-dark transition">
+                            <span>Buka Paket Soal</span>
+                            <x-heroicon-o-arrow-right class="h-5 w-5 shrink-0" aria-hidden="true" />
                         </a>
                     </article>
                 @endforeach

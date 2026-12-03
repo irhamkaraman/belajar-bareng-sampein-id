@@ -68,7 +68,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'footer_text',
-                'value' => 'Sampein — Belajar bareng, sampai bisa. Platform latihan soal gratis untuk siswa SD & SMP.',
+                'value' => 'Sampein - Belajar bareng, sampai bisa. Platform latihan soal gratis untuk siswa SD & SMP.',
                 'type' => 'string',
                 'group' => 'umum',
                 'label' => 'Teks Footer',

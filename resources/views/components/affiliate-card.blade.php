@@ -52,6 +52,6 @@
        @endif
        class="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-brand px-6 py-3.5 text-center text-lg font-extrabold text-white shadow-sm transition hover:bg-brand-dark active:scale-[0.99]">
         <span>{{ $link->button_text ?: 'Cek Sekarang' }}</span>
-        <span aria-hidden="true">↗</span>
+        <x-heroicon-o-arrow-top-right-on-square class="h-5 w-5 shrink-0" aria-hidden="true" />
     </a>
 </article>

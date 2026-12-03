@@ -7,10 +7,10 @@
 @php
     $siteName = \App\Models\Setting::getValue('site_name', 'Sampein');
     $tagline = \App\Models\Setting::getValue('tagline', 'Belajar bareng, sampai bisa.');
-    $footerText = \App\Models\Setting::getValue('footer_text', 'Sampein — Belajar bareng, sampai bisa. Platform latihan soal gratis untuk siswa SD & SMP.');
+    $footerText = \App\Models\Setting::getValue('footer_text', 'Sampein - Belajar bareng, sampai bisa. Platform latihan soal gratis untuk siswa SD & SMP.');
     $whatsapp = \App\Models\Setting::getValue('whatsapp_contact', '');
-    $pageTitle = isset($title) ? "{$title} — {$siteName}" : "{$siteName} — {$tagline}";
-    $pageDescription = $description ?? 'Platform latihan soal gratis untuk siswa SD dan SMP. Kerjakan soal pilihan ganda & esai, lihat skor langsung, dan pelajari pembahasannya!';
+    $pageTitle = isset($title) ? "{$title} | {$siteName}" : "{$siteName} | {$tagline}";
+    $pageDescription = $description ?? 'Platform latihan soal gratis untuk siswa SD dan SMP. Kerjakan soal pilihan ganda dan esai, lihat skor langsung, dan pelajari pembahasannya.';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -31,9 +31,6 @@
     <meta property="og:site_name" content="{{ $siteName }}">
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -79,7 +76,7 @@
                     </a>
                 @endif
             </div>
-            <p class="mt-4 text-sm text-ink/60">&copy; {{ date('Y') }} {{ $siteName }}.id — {{ $tagline }}</p>
+            <p class="mt-4 text-sm text-ink/60">&copy; {{ date('Y') }} {{ $siteName }}.id - {{ $tagline }}</p>
         </div>
     </footer>
 </body>

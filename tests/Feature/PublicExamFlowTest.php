@@ -41,7 +41,12 @@ test('anonymous visitor can browse home, level, grade, exam set, start, submit, 
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Matematika');
+        ->assertSee('Matematika')
+        ->assertSee('<svg', false)
+        ->assertDontSee('fonts.googleapis.com')
+        ->assertDontSee('fonts.gstatic.com')
+        ->assertDontSee('—')
+        ->assertDontSee('→');
 
     $this->get("/pelajaran/{$subject->slug}")
         ->assertOk()

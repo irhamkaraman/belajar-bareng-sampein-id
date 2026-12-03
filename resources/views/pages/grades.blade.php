@@ -1,4 +1,4 @@
-<x-layouts.app :title="$subject->name . ' ' . $level->name . ' — Pilih Kelas'" :description="'Pilih kelas untuk latihan soal ' . $subject->name . ' tingkat ' . $level->name . '.'">
+<x-layouts.app :title="$subject->name . ' ' . $level->name . ' - Pilih Kelas'" :description="'Pilih kelas untuk latihan soal ' . $subject->name . ' tingkat ' . $level->name . '.'">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <x-breadcrumb
             :items="[
@@ -12,7 +12,7 @@
 
         <div class="mb-8 rounded-3xl bg-brand-soft p-6 sm:p-8 border border-purple-100">
             <h1 class="text-3xl sm:text-4xl font-black text-brand-dark">
-                {{ $subject->name }} — Tingkat {{ $level->name }}
+                {{ $subject->name }} | Tingkat {{ $level->name }}
             </h1>
             <p class="mt-2 text-lg text-ink/80">Pilih kelasmu di bawah ini untuk melihat paket soal latihan.</p>
         </div>
@@ -37,11 +37,12 @@
                             <h2 class="text-2xl sm:text-3xl font-black text-brand-dark group-hover:text-brand transition">
                                 {{ $grade->name }}
                             </h2>
-                            <p class="text-base text-ink/70">{{ $subject->name }} • {{ $level->name }}</p>
+                            <p class="text-base text-ink/70">{{ $subject->name }} | {{ $level->name }}</p>
                         </div>
 
-                        <div class="mt-6 inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-brand-soft px-5 py-3 text-lg font-extrabold text-brand-dark group-hover:bg-brand group-hover:text-white transition">
-                            Lihat Daftar Soal →
+                        <div class="mt-6 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-brand-soft px-5 py-3 text-lg font-extrabold text-brand-dark group-hover:bg-brand group-hover:text-white transition">
+                            <span>Lihat Daftar Soal</span>
+                            <x-heroicon-o-arrow-right class="h-5 w-5 shrink-0" aria-hidden="true" />
                         </div>
                     </a>
                 @endforeach

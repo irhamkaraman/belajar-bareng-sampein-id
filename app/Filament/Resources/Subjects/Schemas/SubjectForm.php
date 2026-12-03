@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Subjects\Schemas;
 
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -31,10 +32,20 @@ class SubjectForm
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(120),
-                        TextInput::make('icon')
-                            ->label('Ikon / Emoji')
-                            ->placeholder('Contoh: 🧮 atau 📖')
-                            ->maxLength(50),
+                        Select::make('icon')
+                            ->label('Ikon Pelajaran')
+                            ->options([
+                                'book-open' => 'Buku Terbuka (Bahasa / Umum)',
+                                'calculator' => 'Kalkulator (Matematika)',
+                                'beaker' => 'Tabung Sains (IPA)',
+                                'globe-alt' => 'Bola Dunia (IPS)',
+                                'language' => 'Bahasa (Bahasa Inggris)',
+                                'shield-check' => 'Perisai (PKN)',
+                                'academic-cap' => 'Topi Akademik',
+                                'sparkles' => 'Bintang',
+                            ])
+                            ->default('book-open')
+                            ->searchable(),
                         ColorPicker::make('color')
                             ->label('Warna Aksen')
                             ->default('#6D28D9'),

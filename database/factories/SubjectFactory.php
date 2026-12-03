@@ -18,7 +18,7 @@ class SubjectFactory extends Factory
         return [
             'name' => ucwords($name),
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(1, 9999),
-            'icon' => '📚',
+            'icon' => 'book-open',
             'color' => '#6D28D9',
             'description' => fake()->sentence(),
             'sort_order' => 0,

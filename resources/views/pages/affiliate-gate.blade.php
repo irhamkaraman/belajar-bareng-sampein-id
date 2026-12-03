@@ -41,7 +41,8 @@
 
         <div class="rounded-3xl bg-brand-soft border-2 border-purple-200 p-6 sm:p-8 text-center space-y-3">
             <span class="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1 text-sm font-black text-ink">
-                🔓 Satu Langkah Lagi
+                <x-heroicon-o-lock-open class="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Satu Langkah Lagi</span>
             </span>
             <h1 class="text-3xl sm:text-4xl font-black text-brand-dark">
                 Rekomendasi Teman Belajar untuk Kamu!
@@ -86,16 +87,25 @@
                             : 'bg-gray-200 text-gray-500 cursor-not-allowed'"
                     >
                         <span x-show="!unlocked">Tunggu <span x-text="countdown"></span> detik...</span>
-                        <span x-show="unlocked" x-cloak>Lanjut ke Pembahasan →</span>
+                        <span x-show="unlocked" x-cloak class="inline-flex items-center gap-2">
+                            <span>Lanjut ke Pembahasan</span>
+                            <x-heroicon-o-arrow-right class="h-6 w-6 shrink-0" aria-hidden="true" />
+                        </span>
                     </button>
                 </form>
             @else
                 <div x-show="clicked" x-cloak class="space-y-3">
-                    <p class="text-lg font-bold text-green-700">Terima kasih! Pembahasanmu sudah terbuka 🎉</p>
-                    <a href="{{ route('attempt.explanation', $attempt) }}"
-                       class="inline-flex min-h-[60px] w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-brand px-10 py-4 text-xl font-black text-white shadow-md hover:bg-brand-dark transition">
-                        Buka Pembahasan Sekarang →
-                    </a>
+                    <p class="inline-flex items-center justify-center gap-2 text-lg font-bold text-green-700">
+                        <x-heroicon-o-check-circle class="h-6 w-6 shrink-0" aria-hidden="true" />
+                        <span>Terima kasih! Pembahasanmu sudah terbuka</span>
+                    </p>
+                    <div>
+                        <a href="{{ route('attempt.explanation', $attempt) }}"
+                           class="inline-flex min-h-[60px] w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-brand px-10 py-4 text-xl font-black text-white shadow-md hover:bg-brand-dark transition">
+                            <span>Buka Pembahasan Sekarang</span>
+                            <x-heroicon-o-arrow-right class="h-6 w-6 shrink-0" aria-hidden="true" />
+                        </a>
+                    </div>
                 </div>
 
                 <div x-show="!clicked" class="text-base font-bold text-ink/70">

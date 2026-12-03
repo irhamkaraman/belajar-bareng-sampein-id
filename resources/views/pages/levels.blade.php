@@ -1,4 +1,4 @@
-<x-layouts.app :title="$subject->name . ' — Pilih Tingkatan'" :description="'Pilih tingkatan SD atau SMP untuk latihan soal ' . $subject->name . ' di Sampein.'">
+<x-layouts.app :title="$subject->name . ' - Pilih Tingkatan'" :description="'Pilih tingkatan SD atau SMP untuk latihan soal ' . $subject->name . ' di Sampein.'">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <x-breadcrumb
             :items="[
@@ -11,8 +11,8 @@
 
         <div class="mb-8 rounded-3xl bg-brand-soft p-6 sm:p-8 border border-purple-100">
             <div class="flex items-center gap-4">
-                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-4xl shadow-xs">
-                    {{ $subject->icon ?: '📚' }}
+                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white shadow-xs">
+                    <x-subject-icon :name="$subject->icon" class="h-9 w-9 text-brand" />
                 </div>
                 <div>
                     <h1 class="text-3xl sm:text-4xl font-black text-brand-dark">{{ $subject->name }}</h1>
@@ -42,12 +42,13 @@
                                 Tingkat {{ $level->name }}
                             </h2>
                             <p class="text-lg text-ink/75">
-                                {{ $level->slug === 'sd' ? 'Untuk siswa Sekolah Dasar (Kelas 1 – 6)' : 'Untuk siswa Sekolah Menengah Pertama (Kelas 7 – 9)' }}
+                                {{ $level->slug === 'sd' ? 'Untuk siswa Sekolah Dasar (Kelas 1 - 6)' : 'Untuk siswa Sekolah Menengah Pertama (Kelas 7 - 9)' }}
                             </p>
                         </div>
 
-                        <div class="mt-6 inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-brand px-6 py-3 text-lg font-extrabold text-white group-hover:bg-brand-dark transition">
-                            Pilih Kelas {{ $level->name }} →
+                        <div class="mt-6 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-brand px-6 py-3 text-lg font-extrabold text-white group-hover:bg-brand-dark transition">
+                            <span>Pilih Kelas {{ $level->name }}</span>
+                            <x-heroicon-o-arrow-right class="h-5 w-5 shrink-0" aria-hidden="true" />
                         </div>
                     </a>
                 @endforeach

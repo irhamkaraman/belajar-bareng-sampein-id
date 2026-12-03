@@ -53,11 +53,13 @@
 
                 @if ($attempt->is_passed)
                     <div class="inline-flex items-center gap-2 rounded-full bg-green-100 px-6 py-2 text-xl font-black text-green-800">
-                        <span>Lulus 🎉</span>
+                        <x-heroicon-o-trophy class="h-6 w-6 text-green-700 shrink-0" aria-hidden="true" />
+                        <span>Lulus</span>
                     </div>
                 @else
                     <div class="inline-flex items-center gap-2 rounded-full bg-yellow-100 px-6 py-2 text-xl font-black text-amber-900">
-                        <span>Ayo coba lagi 💪</span>
+                        <x-heroicon-o-sparkles class="h-6 w-6 text-amber-700 shrink-0" aria-hidden="true" />
+                        <span>Ayo coba lagi</span>
                     </div>
                 @endif
             </div>
@@ -95,7 +97,7 @@
                 <a href="{{ route('attempt.explanation', $attempt) }}"
                    class="inline-flex min-h-[60px] w-full items-center justify-center gap-2 rounded-2xl bg-brand px-8 py-4 text-xl font-black text-white shadow-md transition hover:bg-brand-dark">
                     <span>Lihat Pembahasan</span>
-                    <span aria-hidden="true">→</span>
+                    <x-heroicon-o-arrow-right class="h-6 w-6 shrink-0" aria-hidden="true" />
                 </a>
 
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
