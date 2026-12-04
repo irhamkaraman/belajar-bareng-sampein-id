@@ -44,6 +44,7 @@ class AffiliateSelector
                             : (string) $link->platform,
                         'description' => $link->description,
                         'image_path' => $link->image_path,
+                        'meta_image_url' => $link->meta_image_url,
                         'button_text' => $link->button_text,
                         'web_url' => $link->web_url,
                         'android_url' => $link->android_url,

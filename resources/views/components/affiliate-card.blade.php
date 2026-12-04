@@ -25,9 +25,10 @@
             </span>
         </div>
 
-        @if ($link->image_path)
+        @php($imageUrl = $link->resolveImageUrl())
+        @if ($imageUrl)
             <div class="overflow-hidden rounded-2xl border border-purple-100 bg-brand-soft/40">
-                <img src="{{ \Illuminate\Support\Facades\Storage::url($link->image_path) }}"
+                <img src="{{ $imageUrl }}"
                      alt="{{ $link->title }}"
                      class="h-44 w-full object-cover">
             </div>

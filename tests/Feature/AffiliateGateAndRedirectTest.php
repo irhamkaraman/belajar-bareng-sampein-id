@@ -10,6 +10,8 @@ use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Setting;
 use App\Models\Subject;
+use App\Services\AffiliateMetaService;
+use Illuminate\Support\Facades\Http;
 
 function createSampleExamWithAttempt(bool $finished = true): array
 {
@@ -48,20 +50,23 @@ test('work page and result page render reusable affiliate modal with 15s countdo
     $link = AffiliateLink::factory()->create([
         'title' => 'Buku Sakti Matematika',
         'web_url' => 'https://shopee.co.id/buku-sakti',
-        'image_path' => 'affiliates/promo-matematika.png',
+        'image_path' => 'images/affiliates/promo-matematika.png',
         'is_active' => true,
     ]);
 
-    // On work page: submit modal component is embedded with 15s countdown and no_unlock=1
+    // On work page: submit modal component is embedded with 15s countdown and classic image-only body
     $this->get(route('attempt.work', $unfinishedAttempt))
         ->assertOk()
         ->assertSee('affiliate-submit-modal')
         ->assertSee('Buku Sakti Matematika')
         ->assertSee('Iklan/Afiliasi')
-        ->assertSee('promo-matematika.png')
+        ->assertSee('images/affiliates/promo-matematika.png')
         ->assertSee('initialCountdown: 15', false)
         ->assertSee('Lewati &amp; Lihat Nilai', false)
-        ->assertSee('no_unlock=1', false);
+        ->assertSee('no_unlock=1', false)
+        ->assertDontSee('REKOMENDASI BELAJAR')
+        ->assertDontSee('Cek Sekarang')
+        ->assertDontSee('Klik salah satu rekomendasi di atas');
 
     // Clicking ad from submit modal logs click WITHOUT prematurely unlocking explanation
     $this->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'])
@@ -170,4 +175,58 @@ test('mobile device detection on /go renders deep link interstitial with fallbac
     $this->withHeaders(['User-Agent' => 'Mozilla/5.0 (Linux; Android 13) Mobile'])
         ->get(route('affiliate.go', $webOnly))
         ->assertRedirect('https://www.tokopedia.com/promo');
+});
+
+test('affiliate meta service extracts og and twitter images safely and rejects private hosts', function (): void {
+    Http::fake([
+        'https://shop.example.com/produk' => Http::response(
+            '<html><head><meta property="og:image" content="/assets/promo-og.jpg"></head><body></body></html>',
+            200,
+            ['Content-Type' => 'text/html']
+        ),
+        'https://shop.example.com/twitter' => Http::response(
+            '<html><head><meta name="twitter:image" content="https://cdn.example.com/tw-banner.png"></head><body></body></html>',
+            200,
+            ['Content-Type' => 'text/html']
+        ),
+    ]);
+
+    $service = app(AffiliateMetaService::class);
+
+    expect($service->fetchOgImage('https://shop.example.com/produk'))
+        ->toBe('https://shop.example.com/assets/promo-og.jpg')
+        ->and($service->fetchOgImage('https://shop.example.com/twitter'))
+        ->toBe('https://cdn.example.com/tw-banner.png')
+        ->and($service->fetchOgImage('http://127.0.0.1/secret'))
+        ->toBeNull()
+        ->and($service->fetchOgImage('http://localhost/admin'))
+        ->toBeNull();
+});
+
+test('affiliate link resolves uploaded or meta seo image and renders meta image in classic modal', function (): void {
+    Setting::setValue('affiliate_gate_enabled', true);
+    Setting::setValue('affiliate_countdown_seconds', 15);
+
+    [$examSet, $unfinishedAttempt] = createSampleExamWithAttempt(finished: false);
+
+    $metaOnly = AffiliateLink::factory()->create([
+        'title' => 'Promo OG Shopee',
+        'web_url' => 'https://shopee.co.id/promo-og',
+        'image_path' => null,
+        'meta_image_url' => 'https://cdn.example.com/meta-banner.jpg',
+        'is_active' => true,
+    ]);
+
+    expect($metaOnly->resolveImageUrl())->toBe('https://cdn.example.com/meta-banner.jpg');
+
+    $withPublicUpload = AffiliateLink::factory()->make([
+        'image_path' => 'images/affiliates/promo-matematika.png',
+        'meta_image_url' => 'https://cdn.example.com/ignored.jpg',
+    ]);
+
+    expect($withPublicUpload->resolveImageUrl())->toContain('images/affiliates/promo-matematika.png');
+
+    $this->get(route('attempt.work', $unfinishedAttempt))
+        ->assertOk()
+        ->assertSee('https://cdn.example.com/meta-banner.jpg');
 });

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AffiliateLinks\Pages;
 
 use App\Filament\Resources\AffiliateLinks\AffiliateLinkResource;
+use App\Services\AffiliateMetaService;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
@@ -40,7 +41,13 @@ class EditAffiliateLink extends EditRecord
     {
         $this->targetData = Arr::only($data, ['target_level_ids', 'target_grade_ids', 'target_subject_ids']);
 
-        return Arr::except($data, ['target_level_ids', 'target_grade_ids', 'target_subject_ids']);
+        $payload = Arr::except($data, ['target_level_ids', 'target_grade_ids', 'target_subject_ids']);
+
+        if (empty($payload['image_path']) && empty($payload['meta_image_url']) && ! empty($payload['web_url'])) {
+            $payload['meta_image_url'] = app(AffiliateMetaService::class)->fetchOgImage((string) $payload['web_url']);
+        }
+
+        return $payload;
     }
 
     protected function afterSave(): void

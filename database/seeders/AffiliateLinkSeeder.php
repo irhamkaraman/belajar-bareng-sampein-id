@@ -8,7 +8,8 @@ use App\Models\Grade;
 use App\Models\Level;
 use App\Models\Subject;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 
 class AffiliateLinkSeeder extends Seeder
 {
@@ -18,14 +19,17 @@ class AffiliateLinkSeeder extends Seeder
 
         if (AffiliateLink::query()->exists()) {
             $imageMap = [
-                'Matematika' => 'affiliates/promo-matematika.png',
-                'IPA' => 'affiliates/promo-ipa.png',
-                'Alat Tulis' => 'affiliates/promo-alat-tulis.png',
-                'Lampu Belajar' => 'affiliates/promo-lampu-belajar.png',
+                'Matematika' => 'images/affiliates/promo-matematika.png',
+                'IPA' => 'images/affiliates/promo-ipa.png',
+                'Alat Tulis' => 'images/affiliates/promo-alat-tulis.png',
+                'Lampu Belajar' => 'images/affiliates/promo-lampu-belajar.png',
             ];
 
             AffiliateLink::query()
-                ->whereNull('image_path')
+                ->where(function ($query): void {
+                    $query->whereNull('image_path')
+                        ->orWhere('image_path', 'like', 'affiliates/promo-%');
+                })
                 ->get()
                 ->each(function (AffiliateLink $link) use ($imageMap): void {
                     foreach ($imageMap as $keyword => $path) {
@@ -36,6 +40,8 @@ class AffiliateLinkSeeder extends Seeder
                         }
                     }
                 });
+
+            Cache::forget('sampein.affiliate_links.active');
 
             return;
         }
@@ -48,7 +54,7 @@ class AffiliateLinkSeeder extends Seeder
             'title' => 'Buku Latihan Matematika SD Lengkap & Mudah Dipahami',
             'platform' => AffiliatePlatform::Shopee,
             'description' => 'Rekomendasi buku latihan soal Matematika SD dilengkapi langkah penyelesaian ramah anak.',
-            'image_path' => 'affiliates/promo-matematika.png',
+            'image_path' => 'images/affiliates/promo-matematika.png',
             'button_text' => 'Lihat di Shopee',
             'web_url' => 'https://shopee.co.id/search?keyword=buku+latihan+matematika+sd',
             'android_url' => 'shopeeid://reactPath?path=search',
@@ -69,7 +75,7 @@ class AffiliateLinkSeeder extends Seeder
             'title' => 'Paket Buku Pintar IPA & Sains SMP Kurikulum Merdeka',
             'platform' => AffiliatePlatform::Tiktok,
             'description' => 'Ringkasan materi IPA SMP plus ratusan latihan soal HOTS dan pembahasannya.',
-            'image_path' => 'affiliates/promo-ipa.png',
+            'image_path' => 'images/affiliates/promo-ipa.png',
             'button_text' => 'Cek di TikTok Shop',
             'web_url' => 'https://www.tiktok.com/shop',
             'android_url' => 'snssdk1233://',
@@ -89,7 +95,7 @@ class AffiliateLinkSeeder extends Seeder
             'title' => 'Set Alat Tulis Sekolah Estetik Warna Ungu (Paket Hemat)',
             'platform' => AffiliatePlatform::Tokopedia,
             'description' => 'Pulpen gel, stabilo pastel, dan buku catatan rapi biar makin semangat belajar!',
-            'image_path' => 'affiliates/promo-alat-tulis.png',
+            'image_path' => 'images/affiliates/promo-alat-tulis.png',
             'button_text' => 'Cek di Tokopedia',
             'web_url' => 'https://www.tokopedia.com/search?st=product&q=alat+tulis+sekolah',
             'android_url' => null,
@@ -103,7 +109,7 @@ class AffiliateLinkSeeder extends Seeder
             'title' => 'Lampu Belajar Meja LED Pelindung Mata Anak',
             'platform' => AffiliatePlatform::Lazada,
             'description' => 'Cahaya lembut anti silau, cocok untuk menemani belajar malam hari.',
-            'image_path' => 'affiliates/promo-lampu-belajar.png',
+            'image_path' => 'images/affiliates/promo-lampu-belajar.png',
             'button_text' => 'Lihat Promo Lazada',
             'web_url' => 'https://www.lazada.co.id/catalog/?q=lampu+belajar+led',
             'android_url' => null,
@@ -121,28 +127,28 @@ class AffiliateLinkSeeder extends Seeder
         }
 
         $promos = [
-            'affiliates/promo-matematika.png' => [
+            'images/affiliates/promo-matematika.png' => [
                 'badge' => 'SHOPEE',
                 'title' => 'Buku Latihan Matematika SD',
                 'sub' => 'Pembahasan langkah demi langkah ramah anak',
                 'bg' => [109, 40, 217],
                 'accent' => [249, 115, 22],
             ],
-            'affiliates/promo-ipa.png' => [
+            'images/affiliates/promo-ipa.png' => [
                 'badge' => 'TIKTOK SHOP',
                 'title' => 'Paket Buku Pintar IPA SMP',
                 'sub' => 'Ringkasan materi & latihan soal HOTS lengkap',
                 'bg' => [31, 27, 46],
                 'accent' => [250, 204, 21],
             ],
-            'affiliates/promo-alat-tulis.png' => [
+            'images/affiliates/promo-alat-tulis.png' => [
                 'badge' => 'TOKOPEDIA',
                 'title' => 'Set Alat Tulis Sekolah Ungu',
                 'sub' => 'Pulpen gel, stabilo pastel & buku catatan rapi',
                 'bg' => [76, 29, 149],
                 'accent' => [16, 185, 129],
             ],
-            'affiliates/promo-lampu-belajar.png' => [
+            'images/affiliates/promo-lampu-belajar.png' => [
                 'badge' => 'LAZADA',
                 'title' => 'Lampu Belajar Meja LED',
                 'sub' => 'Cahaya lembut anti silau nyaman di mata anak',
@@ -151,10 +157,11 @@ class AffiliateLinkSeeder extends Seeder
             ],
         ];
 
-        $disk = Storage::disk('public');
+        File::ensureDirectoryExists(public_path('images/affiliates'));
 
         foreach ($promos as $relativePath => $meta) {
-            if ($disk->exists($relativePath)) {
+            $fullPath = public_path($relativePath);
+            if (file_exists($fullPath)) {
                 continue;
             }
 
@@ -190,7 +197,7 @@ class AffiliateLinkSeeder extends Seeder
             imagedestroy($im);
 
             if (is_string($pngBinary) && $pngBinary !== '') {
-                $disk->put($relativePath, $pngBinary);
+                file_put_contents($fullPath, $pngBinary);
             }
         }
     }

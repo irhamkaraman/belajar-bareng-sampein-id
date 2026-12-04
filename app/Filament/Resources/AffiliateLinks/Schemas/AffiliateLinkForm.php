@@ -6,13 +6,18 @@ use App\Enums\AffiliatePlatform;
 use App\Models\Grade;
 use App\Models\Level;
 use App\Models\Subject;
+use App\Services\AffiliateMetaService;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class AffiliateLinkForm
@@ -40,16 +45,57 @@ class AffiliateLinkForm
                             ->rows(3)
                             ->columnSpanFull(),
                         FileUpload::make('image_path')
-                            ->label('Gambar Produk / Banner')
+                            ->label('Upload Foto Banner (Opsional)')
                             ->disk('public')
                             ->directory('affiliates')
                             ->image()
-                            ->maxSize(2048),
+                            ->maxSize(2048)
+                            ->helperText('Jika diupload, foto ini diprioritaskan tampil di popup.'),
+                        TextInput::make('meta_image_url')
+                            ->label('URL Gambar Meta SEO (Otomatis / Manual)')
+                            ->url()
+                            ->maxLength(1000)
+                            ->placeholder('https://.../og-image.jpg')
+                            ->helperText('Kosongkan untuk mengambil gambar otomatis (og:image) dari Web URL saat disimpan.')
+                            ->suffixAction(
+                                Action::make('fetchMetaImage')
+                                    ->label('Ambil dari Link')
+                                    ->icon('heroicon-o-arrow-down-tray')
+                                    ->action(function (Get $get, Set $set): void {
+                                        $webUrl = $get('web_url');
+                                        if (! is_string($webUrl) || trim($webUrl) === '') {
+                                            Notification::make()
+                                                ->title('Isi Web URL terlebih dahulu')
+                                                ->warning()
+                                                ->send();
+
+                                            return;
+                                        }
+
+                                        $imageUrl = app(AffiliateMetaService::class)->fetchOgImage($webUrl);
+                                        if ($imageUrl === null) {
+                                            Notification::make()
+                                                ->title('Meta gambar tidak ditemukan di Web URL tersebut')
+                                                ->body('Silakan upload foto banner secara manual atau tempel URL gambar langsung.')
+                                                ->warning()
+                                                ->send();
+
+                                            return;
+                                        }
+
+                                        $set('meta_image_url', $imageUrl);
+                                        Notification::make()
+                                            ->title('Gambar meta SEO berhasil diambil')
+                                            ->success()
+                                            ->send();
+                                    })
+                            ),
                         TextInput::make('button_text')
                             ->label('Teks Tombol CTA')
                             ->default('Cek Sekarang')
                             ->required()
-                            ->maxLength(80),
+                            ->maxLength(80)
+                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Tujuan Link & Deep Link Aplikasi')
