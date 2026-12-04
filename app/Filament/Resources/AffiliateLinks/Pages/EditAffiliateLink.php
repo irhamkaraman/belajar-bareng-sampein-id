@@ -43,8 +43,19 @@ class EditAffiliateLink extends EditRecord
 
         $payload = Arr::except($data, ['target_level_ids', 'target_grade_ids', 'target_subject_ids']);
 
-        if (empty($payload['image_path']) && empty($payload['meta_image_url']) && ! empty($payload['web_url'])) {
-            $payload['meta_image_url'] = app(AffiliateMetaService::class)->fetchOgImage((string) $payload['web_url']);
+        if (! empty($payload['web_url'])) {
+            $needsFetch = empty($payload['title'])
+                || empty($payload['description'])
+                || (empty($payload['image_path']) && empty($payload['meta_image_url']));
+
+            if ($needsFetch) {
+                $meta = app(AffiliateMetaService::class)->fetchMetadata((string) $payload['web_url']);
+                $payload['title'] = ! empty($payload['title']) ? $payload['title'] : ($meta['title'] ?? 'Promo Belajar');
+                $payload['description'] = ! empty($payload['description']) ? $payload['description'] : $meta['description'];
+                $payload['meta_image_url'] = ! empty($payload['meta_image_url']) ? $payload['meta_image_url'] : $meta['image_url'];
+                $payload['android_url'] = ! empty($payload['android_url']) ? $payload['android_url'] : $meta['android_url'];
+                $payload['ios_url'] = ! empty($payload['ios_url']) ? $payload['ios_url'] : $meta['ios_url'];
+            }
         }
 
         return $payload;

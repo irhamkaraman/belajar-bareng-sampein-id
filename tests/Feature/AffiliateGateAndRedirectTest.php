@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\AffiliateLinks\Pages\CreateAffiliateLink;
 use App\Models\AffiliateClick;
 use App\Models\AffiliateLink;
 use App\Models\Attempt;
@@ -10,8 +11,10 @@ use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Setting;
 use App\Models\Subject;
+use App\Models\User;
 use App\Services\AffiliateMetaService;
 use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
 
 function createSampleExamWithAttempt(bool $finished = true): array
 {
@@ -229,4 +232,49 @@ test('affiliate link resolves uploaded or meta seo image and renders meta image 
     $this->get(route('attempt.work', $unfinishedAttempt))
         ->assertOk()
         ->assertSee('https://cdn.example.com/meta-banner.jpg');
+});
+
+test('affiliate meta service fetches full metadata and filament form auto-fills fields when web_url changes', function (): void {
+    Http::fake([
+        'https://id.shp.ee/*' => Http::response(
+            '<html><head>'
+            .'<title>Fallback HTML Title</title>'
+            .'<meta property="og:title" content="Buku Latihan SD &amp; SMP Terbaik">'
+            .'<meta property="og:description" content="Latihan soal lengkap Kurikulum Merdeka untuk anak sekolah.">'
+            .'<meta property="og:image" content="https://deo.shopeemobile.com/shopee/sample-og.jpg">'
+            .'<meta property="al:android:url" content="shopeeid://product/123">'
+            .'<meta property="al:ios:url" content="shopeeid://ios-product/123">'
+            .'</head><body></body></html>',
+            200,
+            ['Content-Type' => 'text/html']
+        ),
+    ]);
+
+    $service = app(AffiliateMetaService::class);
+    $meta = $service->fetchMetadata('https://id.shp.ee/d2bf1tiq?fromSource=copy_link');
+
+    expect($meta['title'])->toBe('Buku Latihan SD & SMP Terbaik')
+        ->and($meta['description'])->toBe('Latihan soal lengkap Kurikulum Merdeka untuk anak sekolah.')
+        ->and($meta['image_url'])->toBe('https://deo.shopeemobile.com/shopee/sample-og.jpg')
+        ->and($meta['platform'])->toBe('shopee')
+        ->and($meta['button_text'])->toBe('Lihat di Shopee')
+        ->and($meta['android_url'])->toBe('shopeeid://product/123')
+        ->and($meta['ios_url'])->toBe('shopeeid://ios-product/123');
+
+    $admin = User::factory()->create();
+    $this->actingAs($admin);
+
+    Livewire::test(CreateAffiliateLink::class)
+        ->fillForm([
+            'web_url' => 'https://id.shp.ee/d2bf1tiq?fromSource=copy_link',
+        ])
+        ->assertSchemaStateSet([
+            'title' => 'Buku Latihan SD & SMP Terbaik',
+            'description' => 'Latihan soal lengkap Kurikulum Merdeka untuk anak sekolah.',
+            'meta_image_url' => 'https://deo.shopeemobile.com/shopee/sample-og.jpg',
+            'platform' => 'shopee',
+            'button_text' => 'Lihat di Shopee',
+            'android_url' => 'shopeeid://product/123',
+            'ios_url' => 'shopeeid://ios-product/123',
+        ]);
 });
