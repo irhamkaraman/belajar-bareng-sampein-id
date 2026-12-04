@@ -285,10 +285,21 @@ class AffiliateLinkForm
             return;
         }
 
+        $source = $meta['source'] ?? 'none';
+        if ($meta['image_url'] === null && $source === 'fallback') {
+            Notification::make()
+                ->title('Info dasar & judul otomatis diisi dari link')
+                ->body('Situs tujuan membatasi pengambilan gambar meta dari IP server. Anda dapat mengedit judul atau unggah foto banner jika diperlukan.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
         if ($updatedFields === [] && $meta['title'] === null && $meta['image_url'] === null) {
             Notification::make()
                 ->title('Metadata tidak dapat dibaca otomatis dari link ini')
-                ->body('Situs tujuan membatasi pembacaan bot atau link tidak memuat tag OpenGraph. Silakan isi judul & gambar manual.')
+                ->body('Pastikan Web URL valid dan dapat diakses publik, atau isi judul & gambar secara manual.')
                 ->warning()
                 ->send();
 

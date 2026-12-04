@@ -278,3 +278,54 @@ test('affiliate meta service fetches full metadata and filament form auto-fills 
             'ios_url' => 'shopeeid://ios-product/123',
         ]);
 });
+
+test('affiliate meta service falls back to microlink proxy, oembed, and url slug synthesis when blocked', function (): void {
+    Http::fake([
+        'https://protected.example.com/*' => Http::response('Just a moment...', 403),
+        'https://www.tiktok.com/@guru/video/*' => Http::response('<html><body></body></html>', 200),
+        'https://www.tiktok.com/oembed*' => Http::response([
+            'title' => 'Trik Cepat Perkalian SD',
+            'author_name' => 'Guru Matematika',
+            'thumbnail_url' => 'https://p16-sign.tiktokcdn.com/thumb.jpg',
+        ], 200),
+        'https://shopee.co.id/Buku-Matematika-SD-Kurikulum-Merdeka-i.123.456*' => Http::response('Forbidden', 403),
+        'https://api.microlink.io*' => function ($request) {
+            $targetUrl = (string) ($request->data()['url'] ?? '');
+
+            if (str_contains($targetUrl, 'protected.example.com')) {
+                return Http::response([
+                    'status' => 'success',
+                    'data' => [
+                        'url' => 'https://protected.example.com/promo-hebat',
+                        'title' => 'Promo Cloudflare Terbaca',
+                        'description' => 'Berhasil diambil via proxy publik.',
+                        'image' => ['url' => 'https://cdn.example.com/proxy-og.png'],
+                    ],
+                ], 200);
+            }
+
+            return Http::response(['status' => 'fail'], 503);
+        },
+    ]);
+
+    $service = app(AffiliateMetaService::class);
+
+    $proxyMeta = $service->fetchMetadata('https://protected.example.com/promo-hebat');
+    expect($proxyMeta['title'])->toBe('Promo Cloudflare Terbaca')
+        ->and($proxyMeta['description'])->toBe('Berhasil diambil via proxy publik.')
+        ->and($proxyMeta['image_url'])->toBe('https://cdn.example.com/proxy-og.png')
+        ->and($proxyMeta['source'])->toBe('proxy');
+
+    $tiktokMeta = $service->fetchMetadata('https://www.tiktok.com/@guru/video/12345');
+    expect($tiktokMeta['title'])->toBe('Trik Cepat Perkalian SD')
+        ->and($tiktokMeta['image_url'])->toBe('https://p16-sign.tiktokcdn.com/thumb.jpg')
+        ->and($tiktokMeta['platform'])->toBe('tiktok')
+        ->and($tiktokMeta['button_text'])->toBe('Cek di TikTok Shop')
+        ->and($tiktokMeta['source'])->toBe('oembed');
+
+    $slugMeta = $service->fetchMetadata('https://shopee.co.id/Buku-Matematika-SD-Kurikulum-Merdeka-i.123.456');
+    expect($slugMeta['title'])->toBe('Buku Matematika Sd Kurikulum Merdeka')
+        ->and($slugMeta['platform'])->toBe('shopee')
+        ->and($slugMeta['button_text'])->toBe('Lihat di Shopee')
+        ->and($slugMeta['source'])->toBe('fallback');
+});
