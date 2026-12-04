@@ -29,12 +29,11 @@
     ];
     $resolved = in_array($name, $allowed, true) ? $name : 'book-open';
     $validColor = is_string($color) && preg_match('/^#[0-9A-Fa-f]{6}$/', $color) === 1 ? $color : null;
-    $componentAttributes = $validColor !== null
-        ? $attributes->merge(['class' => 'h-8 w-8', 'style' => "color: {$validColor};"])
-        : $attributes->merge(['class' => 'h-8 w-8 text-brand']);
+    $customClass = trim((string) ($attributes->get('class') ?? ''));
+    $defaultSize = str_contains($customClass, 'h-') ? '' : 'h-8 w-8';
+    $defaultColor = $validColor !== null ? '' : 'text-brand';
+    $classString = trim("{$defaultSize} {$defaultColor} {$customClass}");
+    $extraAttributes = $validColor !== null ? ['style' => "color: {$validColor};"] : [];
 @endphp
 
-<x-dynamic-component
-    :component="'heroicon-o-' . $resolved"
-    {{ $componentAttributes }}
-/>
+{!! svg('heroicon-o-' . $resolved, $classString, $extraAttributes)->toHtml() !!}

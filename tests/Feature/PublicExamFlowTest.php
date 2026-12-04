@@ -46,6 +46,7 @@ test('anonymous visitor can browse home, level, grade, exam set, start, submit, 
         ->assertOk()
         ->assertSee('Matematika')
         ->assertSee('<svg', false)
+        ->assertDontSee('<x-dynamic-component', false)
         ->assertDontSee('fonts.googleapis.com')
         ->assertDontSee('fonts.gstatic.com')
         ->assertDontSee('—')
