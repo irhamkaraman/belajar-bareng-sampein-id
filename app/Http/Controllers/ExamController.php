@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AffiliateUnlockMode;
 use App\Http\Requests\StartAttemptRequest;
 use App\Http\Requests\SubmitAttemptRequest;
 use App\Models\Attempt;
@@ -48,7 +47,7 @@ class ExamController extends Controller
         return redirect()->route('attempt.work', $attempt);
     }
 
-    public function work(Attempt $attempt): View|RedirectResponse
+    public function work(Attempt $attempt, AffiliateSelector $affiliateSelector): View|RedirectResponse
     {
         if ($attempt->isFinished()) {
             return redirect()->route('attempt.result', $attempt);
@@ -97,11 +96,22 @@ class ExamController extends Controller
             $remainingSeconds = max(0, (int) now()->diffInSeconds($deadline, false));
         }
 
+        $gateEnabled = Setting::getBool('affiliate_gate_enabled', true);
+        $showCount = max(1, Setting::getInt('affiliate_show_count', 3));
+        $affiliateLinks = $gateEnabled ? $affiliateSelector->selectForExamSet($examSet, $showCount) : collect();
+        $hasAffiliateLinks = $affiliateLinks->isNotEmpty();
+
+        if ($hasAffiliateLinks) {
+            $affiliateSelector->recordDisplays($affiliateLinks);
+        }
+
         return view('pages.exam-work', [
             'attempt' => $attempt,
             'examSet' => $examSet,
             'questions' => $questions,
             'remainingSeconds' => $remainingSeconds,
+            'affiliateLinks' => $affiliateLinks,
+            'hasAffiliateLinks' => $hasAffiliateLinks,
         ]);
     }
 
@@ -116,7 +126,7 @@ class ExamController extends Controller
         return redirect()->route('attempt.result', $attempt);
     }
 
-    public function result(Attempt $attempt): View|RedirectResponse
+    public function result(Attempt $attempt, AffiliateSelector $affiliateSelector): View|RedirectResponse
     {
         if (! $attempt->isFinished()) {
             return redirect()->route('attempt.work', $attempt);
@@ -130,10 +140,22 @@ class ExamController extends Controller
 
         $hasEssay = $attempt->examSet->questions->contains(fn ($q) => $q->isEssay());
 
+        $gateEnabled = Setting::getBool('affiliate_gate_enabled', true);
+        $showCount = max(1, Setting::getInt('affiliate_show_count', 3));
+        $needsModal = $gateEnabled && ! $attempt->isExplanationUnlocked();
+        $affiliateLinks = $needsModal ? $affiliateSelector->selectForExamSet($attempt->examSet, $showCount) : collect();
+        $showAffiliateModal = $needsModal && $affiliateLinks->isNotEmpty();
+
+        if ($showAffiliateModal) {
+            $affiliateSelector->recordDisplays($affiliateLinks);
+        }
+
         return view('pages.result', [
             'attempt' => $attempt,
             'examSet' => $attempt->examSet,
             'hasEssay' => $hasEssay,
+            'affiliateLinks' => $affiliateLinks,
+            'showAffiliateModal' => $showAffiliateModal,
         ]);
     }
 
@@ -149,22 +171,17 @@ class ExamController extends Controller
         ]);
 
         $gateEnabled = Setting::getBool('affiliate_gate_enabled', true);
+        $showCount = max(1, Setting::getInt('affiliate_show_count', 3));
 
         if ($gateEnabled && ! $attempt->isExplanationUnlocked()) {
-            $showCount = max(1, Setting::getInt('affiliate_show_count', 3));
-            $unlockMode = Setting::getValue('affiliate_unlock_mode', AffiliateUnlockMode::AfterClick->value);
-            $countdownSeconds = max(1, Setting::getInt('affiliate_countdown_seconds', 10));
-
             $affiliateLinks = $affiliateSelector->selectForExamSet($attempt->examSet, $showCount);
-            $affiliateSelector->recordDisplays($affiliateLinks);
 
-            return view('pages.affiliate-gate', [
-                'attempt' => $attempt,
-                'examSet' => $attempt->examSet,
-                'affiliateLinks' => $affiliateLinks,
-                'unlockMode' => $unlockMode,
-                'countdownSeconds' => $countdownSeconds,
-            ]);
+            if ($affiliateLinks->isNotEmpty()) {
+                return redirect()->route('attempt.result', [
+                    'attempt' => $attempt,
+                    'buka_pembahasan' => 1,
+                ]);
+            }
         }
 
         $attempt->load([
@@ -191,13 +208,8 @@ class ExamController extends Controller
             return redirect()->route('attempt.work', $attempt);
         }
 
-        $gateEnabled = Setting::getBool('affiliate_gate_enabled', true);
-        $unlockMode = Setting::getValue('affiliate_unlock_mode', AffiliateUnlockMode::AfterClick->value);
-
-        if (! $gateEnabled || $unlockMode === AffiliateUnlockMode::AfterCountdown->value) {
-            if ($attempt->explanation_unlocked_at === null) {
-                $attempt->update(['explanation_unlocked_at' => now()]);
-            }
+        if ($attempt->explanation_unlocked_at === null) {
+            $attempt->update(['explanation_unlocked_at' => now()]);
         }
 
         return redirect()->route('attempt.explanation', $attempt);

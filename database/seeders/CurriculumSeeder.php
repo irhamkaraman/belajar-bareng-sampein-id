@@ -11,7 +11,10 @@ use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Subject;
 use Database\Seeders\BankSoal\AgamaMulokAkmBankSeeder;
+use Database\Seeders\BankSoal\HinduBuddhaFillSeeder;
 use Database\Seeders\BankSoal\IpasTechKaryaBankSeeder;
+use Database\Seeders\BankSoal\KhonghucuMulokFillSeeder;
+use Database\Seeders\BankSoal\KristenKatolikFillSeeder;
 use Database\Seeders\BankSoal\SdWajibBankSeeder;
 use Database\Seeders\BankSoal\SmpWajibBankSeeder;
 use Illuminate\Database\Seeder;
@@ -542,6 +545,9 @@ class CurriculumSeeder extends Seeder
             SmpWajibBankSeeder::class,
             IpasTechKaryaBankSeeder::class,
             AgamaMulokAkmBankSeeder::class,
+            KristenKatolikFillSeeder::class,
+            HinduBuddhaFillSeeder::class,
+            KhonghucuMulokFillSeeder::class,
         ];
 
         foreach ($bankSeeders as $seederClass) {

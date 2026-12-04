@@ -7,6 +7,7 @@
             storageKey: 'sampein_attempt_{{ $attempt->uuid }}',
             questionIds: @js($questionIds),
             remainingSeconds: @js($remainingSeconds),
+            hasSubmitAffiliateModal: @js($hasAffiliateLinks ?? false),
         })"
         x-init="init()"
     >
@@ -222,7 +223,7 @@
                     </button>
                     <button
                         type="button"
-                        @click="submitNow()"
+                        @click="confirmSubmit()"
                         class="inline-flex min-h-[56px] flex-1 items-center justify-center rounded-2xl bg-brand px-5 py-3 text-lg font-extrabold text-white hover:bg-brand-dark cursor-pointer"
                     >
                         Ya, Kumpulkan!
@@ -230,6 +231,18 @@
                 </div>
             </div>
         </div>
+
+        <x-affiliate-modal
+            id="affiliate-submit-modal"
+            :exam-set="$examSet"
+            :attempt="$attempt"
+            :links="$affiliateLinks ?? null"
+            heading="Sebelum Lihat Hasil, Cek Rekomendasi Ini"
+            subtitle="Klik rekomendasi produk belajar di bawah atau tunggu hitung mundur selesai untuk melihat nilaimu."
+            skip-label="Lewati & Lihat Nilai"
+            continue-form-id="exam-submit-form"
+            :unlock-on-ad-click="false"
+        />
     </div>
 
     <script>
@@ -239,6 +252,7 @@
                 questionIds: config.questionIds,
                 totalQuestions: config.questionIds.length,
                 secondsLeft: config.remainingSeconds,
+                hasSubmitAffiliateModal: Boolean(config.hasSubmitAffiliateModal),
                 currentIndex: 0,
                 answers: {},
                 showConfirmModal: false,
@@ -277,6 +291,17 @@
                             }
                         }, 1000);
                     }
+
+                    window.addEventListener('affiliate-modal-completed', (event) => {
+                        if (event.detail && event.detail.id === 'affiliate-submit-modal') {
+                            this.clearStorage();
+                            const form = document.getElementById('exam-submit-form');
+                            if (form && !form.dataset.submitting) {
+                                form.dataset.submitting = '1';
+                                form.submit();
+                            }
+                        }
+                    });
                 },
 
                 saveStorage() {
@@ -355,9 +380,24 @@
                     this.showConfirmModal = true;
                 },
 
+                confirmSubmit() {
+                    this.showConfirmModal = false;
+                    if (this.hasSubmitAffiliateModal) {
+                        window.dispatchEvent(new CustomEvent('open-affiliate-modal', {
+                            detail: { id: 'affiliate-submit-modal' }
+                        }));
+                        return;
+                    }
+                    this.submitNow();
+                },
+
                 submitNow() {
                     this.clearStorage();
-                    document.getElementById('exam-submit-form').submit();
+                    const form = document.getElementById('exam-submit-form');
+                    if (form && !form.dataset.submitting) {
+                        form.dataset.submitting = '1';
+                        form.submit();
+                    }
                 },
             };
         }

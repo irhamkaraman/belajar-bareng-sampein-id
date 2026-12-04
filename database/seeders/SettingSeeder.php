@@ -47,7 +47,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'affiliate_countdown_seconds',
-                'value' => '10',
+                'value' => '15',
                 'type' => 'integer',
                 'group' => 'afiliasi',
                 'label' => 'Durasi Hitung Mundur (detik)',

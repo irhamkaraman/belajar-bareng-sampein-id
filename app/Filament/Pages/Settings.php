@@ -45,7 +45,7 @@ class Settings extends Page implements HasSchemas
             'affiliate_gate_enabled' => Setting::getBool('affiliate_gate_enabled', true),
             'affiliate_show_count' => Setting::getInt('affiliate_show_count', 3),
             'affiliate_unlock_mode' => Setting::getValue('affiliate_unlock_mode', AffiliateUnlockMode::AfterClick->value),
-            'affiliate_countdown_seconds' => Setting::getInt('affiliate_countdown_seconds', 10),
+            'affiliate_countdown_seconds' => Setting::getInt('affiliate_countdown_seconds', 15),
             'affiliate_fallback_timeout_ms' => Setting::getInt('affiliate_fallback_timeout_ms', 1500),
             'whatsapp_contact' => Setting::getValue('whatsapp_contact', ''),
             'footer_text' => Setting::getValue('footer_text', ''),

@@ -25,7 +25,7 @@ class AffiliateRedirectController extends Controller
 
         if (is_string($attemptUuid) && $attemptUuid !== '') {
             $attempt = Attempt::query()->where('uuid', $attemptUuid)->first();
-            if ($attempt !== null && $attempt->explanation_unlocked_at === null) {
+            if ($attempt !== null && $attempt->isFinished() && ! $request->boolean('no_unlock') && $attempt->explanation_unlocked_at === null) {
                 $attempt->update(['explanation_unlocked_at' => now()]);
             }
         }
